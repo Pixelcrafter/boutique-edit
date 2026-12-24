@@ -1,2 +1,55 @@
-# boutique-edit
-An Editor GUI for Roland Boutique Synthesizer Modules
+# Boutique Edit (macOS)
+
+SwiftUI app for controlling the sound parameters of a Roland JD-08 over CoreMIDI (USB-C or DIN MIDI).
+
+## Open and run
+
+1. Open `BoutiqueEdit.xcodeproj` in Xcode (**Xcode 16 or newer**; the project uses synchronized folder groups).
+2. Scheme `BoutiqueEdit`, destination "My Mac", ⌘R.
+3. Change the bundle identifier under *Signing & Capabilities* if needed (currently `com.example.BoutiqueEdit`, signing "Sign to Run Locally").
+
+Minimum system: macOS 26. Swift language version 5.
+
+## Important notes on the JD-08
+
+- The device is controlled **only via control change** per part. According to Roland, the JD-08 supports neither SysEx nor NRPN,
+  so patch dump, patch query and saving over MIDI are not possible.
+- The MIDI channels of part A and B (`CH.A`, `CH.B` in the device menu *COMMON > MIDI*) must match the values in the app.
+  Defaults in the app: A = 1, B = 2.
+- Parameters marked ⚠ have no documented value encoding in the Roland chart (switches, enums). The MIDI monitor in the sidebar
+  shows incoming CCs when you turn knobs on the device, which helps to work out the values.
+
+## Structure
+
+```
+BoutiqueEdit.xcodeproj
+BoutiqueEdit/
+  BoutiqueEditApp.swift          App entry point, window size
+  MIDI/MIDIManager.swift         CoreMIDI: endpoints, sending CC/pitch bend, incoming messages
+  Model/AppModel.swift           State per part (values per tone), copy/send, MIDI monitor
+  Model/JD08ParameterMap.swift   CC table (generated from the Roland chart)
+  Model/JD08CC.swift             Named CC numbers for the views
+  Model/JD08UI.swift             Navigation pages, note names
+  Views/                         User interface (see below)
+Docs/
+  JD08_CC_Mapping.md             Human-readable CC table
+  jd08_cc_map.json               Machine-readable CC table
+```
+
+### Views
+
+Device-independent and reusable: `RotaryKnob`, `SideTitledBox`, `ParameterControls` (menu, segments, radio buttons,
+center-biased slider, compact switches), `EnvelopeView` (described by an `EnvelopeSpec`),
+`ToneSectionLayout` (three columns with the envelope in the middle), `LFOView`.
+
+Device-specific (JD-08 layout): `JD08CC`, `JD08ParameterMap`, the page composition in
+`SectionDetailView`/`TonesPageView`/`ControllerPageView`, `WavegeneratorView`, `FilterView`, `AmpView`,
+`FXView` and the header area `TonePanel`. Another Boutique device would get its own parameter table
+and CC constants and assemble its pages from the same building blocks.
+
+CC assignment source: Roland JD-08 Reference, MIDI Implementation Chart (Part), v1.00 –
+https://static.roland.com/manuals/jd-08_reference/eng/17812001.html
+
+## Status
+
+The app builds and runs on macOS 26. Copy Tone and "Send to JD" have not been tested extensively on the device yet.

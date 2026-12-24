@@ -1,0 +1,3138 @@
+{
+  "device": "Roland JD-08",
+  "source": "Roland JD-08 Reference - MIDI Implementation Chart (Part), v1.00, 2021-10-13",
+  "sourceUrl": "https://static.roland.com/manuals/jd-08_reference/eng/17812001.html",
+  "transport": "MIDI control change per part (CH.A / CH.B), USB-C or DIN MIDI",
+  "notSupported": [
+    "System Exclusive",
+    "NRPN",
+    "RPN (not documented)"
+  ],
+  "programChange": {
+    "bankLSB": [
+      0,
+      0
+    ],
+    "bankMSB": [
+      0,
+      1
+    ],
+    "program": [
+      0,
+      127
+    ],
+    "note": "According to the chart: LSB 0, MSB 0-1, PC 0-127. Interpreting it as bank select (CC0/CC32) is an assumption."
+  },
+  "defaultValueRange": "0-127 (raw CC value; scaling to the display values on the device is not documented)",
+  "sections": [
+    {
+      "id": "controller",
+      "title": "Controller"
+    },
+    {
+      "id": "pitch",
+      "title": "Wavegenerator (WG)"
+    },
+    {
+      "id": "filter",
+      "title": "Filter (TVF)"
+    },
+    {
+      "id": "amp",
+      "title": "Amplifier (TVA)"
+    },
+    {
+      "id": "lfo",
+      "title": "LFO 1 / LFO 2"
+    },
+    {
+      "id": "fx",
+      "title": "FX B"
+    }
+  ],
+  "parameters": [
+    {
+      "cc": 115,
+      "id": "solo",
+      "label": "Solo",
+      "section": "controller",
+      "group": "Common",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on, values 0/127 confirmed on the device",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 116,
+      "id": "legato",
+      "label": "Legato",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on, values 0/127 confirmed on the device",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 119,
+      "id": "unison",
+      "label": "Unison",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on, values 0/127 confirmed on the device",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 117,
+      "id": "portamento",
+      "label": "Portamento",
+      "section": "controller",
+      "group": "Common",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on, values 0/127 confirmed on the device",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 118,
+      "id": "portamentoMode",
+      "label": "Portamento Mode",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Mode Normal/Legato; values 0/127 confirmed on the device (RX only)",
+      "options": [
+        {
+          "value": 0,
+          "label": "Normal"
+        },
+        {
+          "value": 127,
+          "label": "Legato"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 5,
+      "id": "portamentoTime",
+      "label": "Portamento Time",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 41,
+      "id": "benderRangeUp",
+      "label": "Bender Range Up",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Dropdown 0..+12 (semitones); CC 0-127 mapped linearly to 0-12 (confirmed on the device)",
+      "options": [
+        {
+          "value": 0,
+          "label": "0"
+        },
+        {
+          "value": 11,
+          "label": "+1"
+        },
+        {
+          "value": 21,
+          "label": "+2"
+        },
+        {
+          "value": 32,
+          "label": "+3"
+        },
+        {
+          "value": 42,
+          "label": "+4"
+        },
+        {
+          "value": 53,
+          "label": "+5"
+        },
+        {
+          "value": 64,
+          "label": "+6"
+        },
+        {
+          "value": 74,
+          "label": "+7"
+        },
+        {
+          "value": 85,
+          "label": "+8"
+        },
+        {
+          "value": 95,
+          "label": "+9"
+        },
+        {
+          "value": 106,
+          "label": "+10"
+        },
+        {
+          "value": 116,
+          "label": "+11"
+        },
+        {
+          "value": 127,
+          "label": "+12"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 49,
+      "id": "benderRangeDown",
+      "label": "Bender Range Down",
+      "section": "controller",
+      "group": "Common",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Dropdown 0..-48 (semitones); CC 0-127 mapped linearly to 0-48 (confirmed on the device)",
+      "options": [
+        {
+          "value": 0,
+          "label": "0"
+        },
+        {
+          "value": 3,
+          "label": "-1"
+        },
+        {
+          "value": 5,
+          "label": "-2"
+        },
+        {
+          "value": 8,
+          "label": "-3"
+        },
+        {
+          "value": 11,
+          "label": "-4"
+        },
+        {
+          "value": 13,
+          "label": "-5"
+        },
+        {
+          "value": 16,
+          "label": "-6"
+        },
+        {
+          "value": 19,
+          "label": "-7"
+        },
+        {
+          "value": 21,
+          "label": "-8"
+        },
+        {
+          "value": 24,
+          "label": "-9"
+        },
+        {
+          "value": 26,
+          "label": "-10"
+        },
+        {
+          "value": 29,
+          "label": "-11"
+        },
+        {
+          "value": 32,
+          "label": "-12"
+        },
+        {
+          "value": 34,
+          "label": "-13"
+        },
+        {
+          "value": 37,
+          "label": "-14"
+        },
+        {
+          "value": 40,
+          "label": "-15"
+        },
+        {
+          "value": 42,
+          "label": "-16"
+        },
+        {
+          "value": 45,
+          "label": "-17"
+        },
+        {
+          "value": 48,
+          "label": "-18"
+        },
+        {
+          "value": 50,
+          "label": "-19"
+        },
+        {
+          "value": 53,
+          "label": "-20"
+        },
+        {
+          "value": 56,
+          "label": "-21"
+        },
+        {
+          "value": 58,
+          "label": "-22"
+        },
+        {
+          "value": 61,
+          "label": "-23"
+        },
+        {
+          "value": 64,
+          "label": "-24"
+        },
+        {
+          "value": 66,
+          "label": "-25"
+        },
+        {
+          "value": 69,
+          "label": "-26"
+        },
+        {
+          "value": 71,
+          "label": "-27"
+        },
+        {
+          "value": 74,
+          "label": "-28"
+        },
+        {
+          "value": 77,
+          "label": "-29"
+        },
+        {
+          "value": 79,
+          "label": "-30"
+        },
+        {
+          "value": 82,
+          "label": "-31"
+        },
+        {
+          "value": 85,
+          "label": "-32"
+        },
+        {
+          "value": 87,
+          "label": "-33"
+        },
+        {
+          "value": 90,
+          "label": "-34"
+        },
+        {
+          "value": 93,
+          "label": "-35"
+        },
+        {
+          "value": 95,
+          "label": "-36"
+        },
+        {
+          "value": 98,
+          "label": "-37"
+        },
+        {
+          "value": 101,
+          "label": "-38"
+        },
+        {
+          "value": 103,
+          "label": "-39"
+        },
+        {
+          "value": 106,
+          "label": "-40"
+        },
+        {
+          "value": 108,
+          "label": "-41"
+        },
+        {
+          "value": 111,
+          "label": "-42"
+        },
+        {
+          "value": 114,
+          "label": "-43"
+        },
+        {
+          "value": 116,
+          "label": "-44"
+        },
+        {
+          "value": 119,
+          "label": "-45"
+        },
+        {
+          "value": 122,
+          "label": "-46"
+        },
+        {
+          "value": 124,
+          "label": "-47"
+        },
+        {
+          "value": 127,
+          "label": "-48"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 111,
+      "id": "layer",
+      "label": "Layer",
+      "section": "controller",
+      "group": "Common",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Layer bit mask: A=1, B=2, C=4, D=8 (confirmed on the device); in the app as layer switches",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 112,
+      "id": "active",
+      "label": "Active",
+      "section": "controller",
+      "group": "Common",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Active tone as a single bit: A=1, B=2, C=4, D=8 (confirmed on the device); in the app as tone selector",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 1,
+      "id": "modWheel",
+      "label": "Modulation Wheel",
+      "section": "controller",
+      "group": "Performance",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 11,
+      "id": "expression",
+      "label": "Expression",
+      "section": "controller",
+      "group": "Performance",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 64,
+      "id": "holdPedal",
+      "label": "Hold Pedal",
+      "section": "controller",
+      "group": "Performance",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Momentary button: 127 = on only while pressed, 0 = off on release; initial value off",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 66,
+      "id": "sostenutoPedal",
+      "label": "Sostenuto Pedal",
+      "section": "controller",
+      "group": "Performance",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Momentary button: 127 = on only while pressed, 0 = off on release; initial value off",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 110,
+      "id": "level",
+      "label": "Tone Level",
+      "section": "controller",
+      "group": "Performance",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Volume of all tones of the part (stored with the part); in the app below the tone selector",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 72,
+      "id": "waveform",
+      "label": "Waveform",
+      "section": "pitch",
+      "group": "Waveform",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Dropdown with 108 waveforms. Waveform no. 1-108 -> CC value via an explicit table (measured on the device, e.g. no. 3 = CC 4; see waveform list). The device's TX is an encoder value (not absolute): incoming values are ignored",
+      "options": [
+        {
+          "value": 1,
+          "label": "1 · Syn Saw 1"
+        },
+        {
+          "value": 2,
+          "label": "2 · Syn Saw 2"
+        },
+        {
+          "value": 4,
+          "label": "3 · FAT Saw"
+        },
+        {
+          "value": 5,
+          "label": "4 · FAT Square"
+        },
+        {
+          "value": 6,
+          "label": "5 · Syn Pulse1"
+        },
+        {
+          "value": 7,
+          "label": "6 · Syn Pulse2"
+        },
+        {
+          "value": 8,
+          "label": "7 · Syn Pulse3"
+        },
+        {
+          "value": 9,
+          "label": "8 · Syn Pulse4"
+        },
+        {
+          "value": 11,
+          "label": "9 · Syn Pulse5"
+        },
+        {
+          "value": 12,
+          "label": "10 · Pulse Mod"
+        },
+        {
+          "value": 13,
+          "label": "11 · Triangle"
+        },
+        {
+          "value": 14,
+          "label": "12 · Syn Sine"
+        },
+        {
+          "value": 15,
+          "label": "13 · Soft Pad"
+        },
+        {
+          "value": 16,
+          "label": "14 · Wire Str"
+        },
+        {
+          "value": 18,
+          "label": "15 · MIDI Clav"
+        },
+        {
+          "value": 19,
+          "label": "16 · Spark Vox1"
+        },
+        {
+          "value": 20,
+          "label": "17 · Spark Vox2"
+        },
+        {
+          "value": 21,
+          "label": "18 · Syn Sax"
+        },
+        {
+          "value": 22,
+          "label": "19 · Clav Wave"
+        },
+        {
+          "value": 24,
+          "label": "20 · Cello Wave"
+        },
+        {
+          "value": 25,
+          "label": "21 · BrightDigi"
+        },
+        {
+          "value": 26,
+          "label": "22 · Cutters"
+        },
+        {
+          "value": 27,
+          "label": "23 · Syn Bass"
+        },
+        {
+          "value": 28,
+          "label": "24 · Rad Hose"
+        },
+        {
+          "value": 29,
+          "label": "25 · Vocal Wave"
+        },
+        {
+          "value": 31,
+          "label": "26 · Wally Wave"
+        },
+        {
+          "value": 32,
+          "label": "27 · Brusky lp"
+        },
+        {
+          "value": 33,
+          "label": "28 · Digiwave"
+        },
+        {
+          "value": 34,
+          "label": "29 · Can Wave 1"
+        },
+        {
+          "value": 35,
+          "label": "30 · Can Wave 2"
+        },
+        {
+          "value": 36,
+          "label": "31 · EML 5th"
+        },
+        {
+          "value": 38,
+          "label": "32 · Wave Scan"
+        },
+        {
+          "value": 39,
+          "label": "33 · Nasty"
+        },
+        {
+          "value": 40,
+          "label": "34 · Wave Table"
+        },
+        {
+          "value": 41,
+          "label": "35 · Fine Wine"
+        },
+        {
+          "value": 42,
+          "label": "36 · Funk Bass1"
+        },
+        {
+          "value": 44,
+          "label": "37 · Funk Bass2"
+        },
+        {
+          "value": 45,
+          "label": "38 · ST Sust"
+        },
+        {
+          "value": 46,
+          "label": "39 · Harp Harm"
+        },
+        {
+          "value": 47,
+          "label": "40 · Full Organ"
+        },
+        {
+          "value": 48,
+          "label": "41 · Full Draw"
+        },
+        {
+          "value": 49,
+          "label": "42 · Doo"
+        },
+        {
+          "value": 51,
+          "label": "43 · ZZZ Vox"
+        },
+        {
+          "value": 52,
+          "label": "44 · Org Vox"
+        },
+        {
+          "value": 53,
+          "label": "45 · Male Vox"
+        },
+        {
+          "value": 54,
+          "label": "46 · Kalimba"
+        },
+        {
+          "value": 55,
+          "label": "47 · Xylo"
+        },
+        {
+          "value": 56,
+          "label": "48 · Marim Wave"
+        },
+        {
+          "value": 58,
+          "label": "49 · Log Drum"
+        },
+        {
+          "value": 59,
+          "label": "50 · AgogoBells"
+        },
+        {
+          "value": 60,
+          "label": "51 · Bottle Hit"
+        },
+        {
+          "value": 61,
+          "label": "52 · Gamelan 1"
+        },
+        {
+          "value": 62,
+          "label": "53 · Gamelan 2"
+        },
+        {
+          "value": 64,
+          "label": "54 · Gamelan 3"
+        },
+        {
+          "value": 65,
+          "label": "55 · Tabla"
+        },
+        {
+          "value": 66,
+          "label": "56 · Pole lp"
+        },
+        {
+          "value": 67,
+          "label": "57 · Pluck Harp"
+        },
+        {
+          "value": 68,
+          "label": "58 · Nylon Str"
+        },
+        {
+          "value": 69,
+          "label": "59 · Hooky"
+        },
+        {
+          "value": 71,
+          "label": "60 · Muters"
+        },
+        {
+          "value": 72,
+          "label": "61 · Klack Wave"
+        },
+        {
+          "value": 73,
+          "label": "62 · Crystal"
+        },
+        {
+          "value": 74,
+          "label": "63 · Digi Bell"
+        },
+        {
+          "value": 75,
+          "label": "64 · FingerBell"
+        },
+        {
+          "value": 76,
+          "label": "65 · Digi Chime"
+        },
+        {
+          "value": 78,
+          "label": "66 · Bell Wave"
+        },
+        {
+          "value": 79,
+          "label": "67 · Org Bell"
+        },
+        {
+          "value": 80,
+          "label": "68 · Scrape Gut"
+        },
+        {
+          "value": 81,
+          "label": "69 · ST Atk"
+        },
+        {
+          "value": 82,
+          "label": "70 · Hellow Bs"
+        },
+        {
+          "value": 83,
+          "label": "71 · Piano Atk"
+        },
+        {
+          "value": 85,
+          "label": "72 · EP Hard"
+        },
+        {
+          "value": 86,
+          "label": "73 · Clear Keys"
+        },
+        {
+          "value": 87,
+          "label": "74 · EP Distone"
+        },
+        {
+          "value": 88,
+          "label": "75 · Flute Push"
+        },
+        {
+          "value": 89,
+          "label": "76 · Shami"
+        },
+        {
+          "value": 91,
+          "label": "77 · Wood Crak"
+        },
+        {
+          "value": 92,
+          "label": "78 · Klmba Atk"
+        },
+        {
+          "value": 93,
+          "label": "79 · Block"
+        },
+        {
+          "value": 94,
+          "label": "80 · Org Atk 1"
+        },
+        {
+          "value": 95,
+          "label": "81 · Org Atk 2"
+        },
+        {
+          "value": 96,
+          "label": "82 · Cowbell"
+        },
+        {
+          "value": 98,
+          "label": "83 · Sm Metal"
+        },
+        {
+          "value": 99,
+          "label": "84 · StrikePole"
+        },
+        {
+          "value": 100,
+          "label": "85 · Pizz"
+        },
+        {
+          "value": 101,
+          "label": "86 · Switch"
+        },
+        {
+          "value": 102,
+          "label": "87 · Tuba Slap"
+        },
+        {
+          "value": 103,
+          "label": "88 · Plink"
+        },
+        {
+          "value": 105,
+          "label": "89 · Plunk"
+        },
+        {
+          "value": 106,
+          "label": "90 · EP Atk"
+        },
+        {
+          "value": 107,
+          "label": "91 · TVF_Trig"
+        },
+        {
+          "value": 108,
+          "label": "92 · Flute Tone"
+        },
+        {
+          "value": 109,
+          "label": "93 · Pan Pipe"
+        },
+        {
+          "value": 111,
+          "label": "94 · BottleBlow"
+        },
+        {
+          "value": 112,
+          "label": "95 · Shaku Atk"
+        },
+        {
+          "value": 113,
+          "label": "96 · FlugelWave"
+        },
+        {
+          "value": 114,
+          "label": "97 · French"
+        },
+        {
+          "value": 115,
+          "label": "98 · WhiteNoise"
+        },
+        {
+          "value": 116,
+          "label": "99 · Pink Noise"
+        },
+        {
+          "value": 118,
+          "label": "100 · Pitch Wind"
+        },
+        {
+          "value": 119,
+          "label": "101 · Vox Noise1"
+        },
+        {
+          "value": 120,
+          "label": "102 · Vox Noise2"
+        },
+        {
+          "value": 121,
+          "label": "103 · CrunchWind"
+        },
+        {
+          "value": 122,
+          "label": "104 · ThroatWind"
+        },
+        {
+          "value": 123,
+          "label": "105 · Metal Wind"
+        },
+        {
+          "value": 125,
+          "label": "106 · Windago"
+        },
+        {
+          "value": 126,
+          "label": "107 · Anklungs"
+        },
+        {
+          "value": 127,
+          "label": "108 · Wind Chime"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": true,
+      "noteAnchor": null,
+      "center": null,
+      "receiveRange": [
+        0,
+        127
+      ]
+    },
+    {
+      "cc": 79,
+      "id": "pitchCoarse",
+      "label": "Pitch Coarse",
+      "section": "pitch",
+      "group": "Pitch",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -48,
+        48
+      ],
+      "needsVerification": false,
+      "note": "Display -48..+48 (97 steps); explicit step table measured on the device (CC 3 = -46, 4 = -45, 5 = -44, 7 = -43 ...; CC 64 = 0, CC 127 = +48); some CC numbers are skipped. The first two steps (-48 = CC 0, -47 = CC 1) are filled in from the pattern (ASSUMED, check on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 80,
+      "id": "pitchFine",
+      "label": "Pitch Fine",
+      "section": "pitch",
+      "group": "Pitch",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range (like Bender Range), check at the end values",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 81,
+      "id": "pitchRandom",
+      "label": "Pitch Random",
+      "section": "pitch",
+      "group": "Pitch",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (like Bender Range), check at the end values",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 82,
+      "id": "pitchKeyFollow",
+      "label": "Pitch Key Follow",
+      "section": "pitch",
+      "group": "Pitch",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "17 steps in %: -100 to 200; 100 % = default, +/-100 % = one octave. CC 0-127 distributed evenly over the 17 steps (ASSUMED, check the steps on the device). Initial value in the editor: 100 %",
+      "options": [
+        {
+          "value": 0,
+          "label": "−100 %"
+        },
+        {
+          "value": 8,
+          "label": "−50 %"
+        },
+        {
+          "value": 16,
+          "label": "−20 %"
+        },
+        {
+          "value": 24,
+          "label": "−10 %"
+        },
+        {
+          "value": 32,
+          "label": "−5 %"
+        },
+        {
+          "value": 40,
+          "label": "0 %"
+        },
+        {
+          "value": 48,
+          "label": "5 %"
+        },
+        {
+          "value": 56,
+          "label": "10 %"
+        },
+        {
+          "value": 64,
+          "label": "20 %"
+        },
+        {
+          "value": 71,
+          "label": "50 %"
+        },
+        {
+          "value": 79,
+          "label": "98 %"
+        },
+        {
+          "value": 87,
+          "label": "99 %"
+        },
+        {
+          "value": 95,
+          "label": "100 % (Default)"
+        },
+        {
+          "value": 103,
+          "label": "101 %"
+        },
+        {
+          "value": 111,
+          "label": "102 %"
+        },
+        {
+          "value": 119,
+          "label": "150 %"
+        },
+        {
+          "value": 127,
+          "label": "200 %"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 26,
+      "id": "pitchEnvTimeKeyFollow",
+      "label": "Pitch Env Time Key Follow",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -10,
+        10
+      ],
+      "needsVerification": false,
+      "note": "Display -10..+10; CC 0-127 mapped linearly to the display range, CC 64 = 0 (assumed like the other pitch envelope values), check at the end values",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 27,
+      "id": "pitchEnvL0",
+      "label": "Pitch Env L0",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 28,
+      "id": "pitchEnvT1",
+      "label": "Pitch Env T1",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 40",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 29,
+      "id": "pitchEnvL1",
+      "label": "Pitch Env L1",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 30,
+      "id": "pitchEnvT2",
+      "label": "Pitch Env T2",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 40",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 31,
+      "id": "pitchEnvT3",
+      "label": "Pitch Env T3",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 40",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 35,
+      "id": "pitchEnvL2",
+      "label": "Pitch Env L2",
+      "section": "pitch",
+      "group": "Pitch Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device); the CC number lies outside the series (35)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 83,
+      "id": "wgLfo1Depth",
+      "label": "WG LFO1 Depth",
+      "section": "pitch",
+      "group": "Pitch Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Depth of LFO1 on the wavegenerator; Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (assumed like the other WG values), check at the end values",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 85,
+      "id": "wgLfo2Depth",
+      "label": "WG LFO2 Depth",
+      "section": "pitch",
+      "group": "Pitch Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Depth of LFO2 on the wavegenerator; Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (assumed like the other WG values), check at the end values",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 86,
+      "id": "tvfFilterMode",
+      "label": "TVF Filter Mode",
+      "section": "filter",
+      "group": "Filter",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device (sent)",
+      "options": [
+        {
+          "value": 0,
+          "label": "Lowpass (LPF)"
+        },
+        {
+          "value": 64,
+          "label": "Bandpass (BPF)"
+        },
+        {
+          "value": 127,
+          "label": "Highpass (HPF)"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 3,
+      "id": "tvfCutoff",
+      "label": "TVF Cutoff",
+      "section": "filter",
+      "group": "Filter",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 100",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 9,
+      "id": "tvfResonance",
+      "label": "TVF Resonance",
+      "section": "filter",
+      "group": "Filter",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Spelled 'RESONANSE' in the chart",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 87,
+      "id": "tvfEnvDepth",
+      "label": "TVF Envelope Depth",
+      "section": "filter",
+      "group": "Filter",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 89,
+      "id": "tvfKeyFollow",
+      "label": "TVF Key Follow",
+      "section": "filter",
+      "group": "Filter",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Dropdown, 41 steps in %: -100..0 in steps of 10, 0..150 in steps of 5; CC values confirmed on the device. Initial value (device default): 0 %",
+      "options": [
+        {
+          "value": 0,
+          "label": "−100 %"
+        },
+        {
+          "value": 3,
+          "label": "−90 %"
+        },
+        {
+          "value": 6,
+          "label": "−80 %"
+        },
+        {
+          "value": 10,
+          "label": "−70 %"
+        },
+        {
+          "value": 13,
+          "label": "−60 %"
+        },
+        {
+          "value": 16,
+          "label": "−50 %"
+        },
+        {
+          "value": 19,
+          "label": "−40 %"
+        },
+        {
+          "value": 22,
+          "label": "−30 %"
+        },
+        {
+          "value": 25,
+          "label": "−20 %"
+        },
+        {
+          "value": 29,
+          "label": "−10 %"
+        },
+        {
+          "value": 32,
+          "label": "0 %"
+        },
+        {
+          "value": 35,
+          "label": "5 %"
+        },
+        {
+          "value": 38,
+          "label": "10 %"
+        },
+        {
+          "value": 41,
+          "label": "15 %"
+        },
+        {
+          "value": 44,
+          "label": "20 %"
+        },
+        {
+          "value": 48,
+          "label": "25 %"
+        },
+        {
+          "value": 51,
+          "label": "30 %"
+        },
+        {
+          "value": 54,
+          "label": "35 %"
+        },
+        {
+          "value": 57,
+          "label": "40 %"
+        },
+        {
+          "value": 60,
+          "label": "45 %"
+        },
+        {
+          "value": 64,
+          "label": "50 %"
+        },
+        {
+          "value": 67,
+          "label": "55 %"
+        },
+        {
+          "value": 70,
+          "label": "60 %"
+        },
+        {
+          "value": 73,
+          "label": "65 %"
+        },
+        {
+          "value": 76,
+          "label": "70 %"
+        },
+        {
+          "value": 79,
+          "label": "75 %"
+        },
+        {
+          "value": 83,
+          "label": "80 %"
+        },
+        {
+          "value": 86,
+          "label": "85 %"
+        },
+        {
+          "value": 89,
+          "label": "90 %"
+        },
+        {
+          "value": 92,
+          "label": "95 %"
+        },
+        {
+          "value": 95,
+          "label": "100 %"
+        },
+        {
+          "value": 98,
+          "label": "105 %"
+        },
+        {
+          "value": 102,
+          "label": "110 %"
+        },
+        {
+          "value": 105,
+          "label": "115 %"
+        },
+        {
+          "value": 108,
+          "label": "120 %"
+        },
+        {
+          "value": 111,
+          "label": "125 %"
+        },
+        {
+          "value": 114,
+          "label": "130 %"
+        },
+        {
+          "value": 117,
+          "label": "135 %"
+        },
+        {
+          "value": 121,
+          "label": "140 %"
+        },
+        {
+          "value": 124,
+          "label": "145 %"
+        },
+        {
+          "value": 127,
+          "label": "150 %"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 46,
+      "id": "tvfEnvTimeKeyFollow",
+      "label": "Filter Env Time Key Follow",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -10,
+        10
+      ],
+      "needsVerification": false,
+      "note": "Display -10..+10; CC 0-127 mapped linearly to the display range, CC 64 = 0 (measured identical to CC 26); in the app as a knob at the end of the knob row below the envelope graph",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 47,
+      "id": "tvfEnvT1",
+      "label": "Filter Env T1",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 0",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 48,
+      "id": "tvfEnvL1",
+      "label": "Filter Env L1",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 100",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 50,
+      "id": "tvfEnvT2",
+      "label": "Filter Env T2",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 30",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 51,
+      "id": "tvfEnvL2",
+      "label": "Filter Env L2",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 60",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 52,
+      "id": "tvfEnvT3",
+      "label": "Filter Env T3",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 30",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 53,
+      "id": "tvfEnvSustainLevel",
+      "label": "Filter Env Sustain Level",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 60",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 54,
+      "id": "tvfEnvT4",
+      "label": "Filter Env T4",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 60",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 56,
+      "id": "tvfEnvL4",
+      "label": "Filter Env L4",
+      "section": "filter",
+      "group": "Filter Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 0; CC 56 lies between the amp envelope numbers 55 and 57",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 90,
+      "id": "tvfLfoSelect",
+      "label": "TVF LFO Select",
+      "section": "filter",
+      "group": "Filter Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device (sent)",
+      "options": [
+        {
+          "value": 0,
+          "label": "LFO 1"
+        },
+        {
+          "value": 127,
+          "label": "LFO 2"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 102,
+      "id": "tvfLfoDepth",
+      "label": "TVF LFO Depth",
+      "section": "filter",
+      "group": "Filter Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (measured identical to CC 83/85)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 12,
+      "id": "fxbLevel",
+      "label": "FX B Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 13,
+      "id": "fxbReverbTime",
+      "label": "FX B Reverb Time",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 103,
+      "id": "tvaLevel",
+      "label": "TVA Level",
+      "section": "amp",
+      "group": "Amplifier",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 100",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 104,
+      "id": "tvaBiasPoint",
+      "label": "TVA Bias Point",
+      "section": "amp",
+      "group": "Amplifier",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Pitch: 64 = C4, each +/-1 is one semitone (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": true,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": {
+        "value": 64,
+        "note": "C4"
+      },
+      "center": null
+    },
+    {
+      "cc": 105,
+      "id": "tvaBiasLevel",
+      "label": "TVA Bias Level",
+      "section": "amp",
+      "group": "Amplifier",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -10,
+        10
+      ],
+      "needsVerification": false,
+      "note": "Display -10..+10; CC 0-127 mapped linearly to the display range, CC 64 = 0 (default, confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 106,
+      "id": "tvaBiasDirection",
+      "label": "TVA Bias Direction",
+      "section": "amp",
+      "group": "Amplifier",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device (sent), confirmed on the device",
+      "options": [
+        {
+          "value": 0,
+          "label": "Upper"
+        },
+        {
+          "value": 64,
+          "label": "Lower"
+        },
+        {
+          "value": 127,
+          "label": "Both"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 55,
+      "id": "tvaEnvTimeKeyFollow",
+      "label": "Amp Env Time Key Follow",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -10,
+        10
+      ],
+      "needsVerification": false,
+      "note": "Display -10..+10; CC 0-127 mapped linearly to the display range, CC 64 = 0 (like CC 26/46); in the app as a knob at the end of the knob row below the envelope graph",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 57,
+      "id": "tvaEnvT1",
+      "label": "Amp Env T1",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 58,
+      "id": "tvaEnvL1",
+      "label": "Amp Env L1",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 100 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 59,
+      "id": "tvaEnvT2",
+      "label": "Amp Env T2",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 30 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 60,
+      "id": "tvaEnvL2",
+      "label": "Amp Env L2",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 70 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 61,
+      "id": "tvaEnvT3",
+      "label": "Amp Env T3",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 30 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 62,
+      "id": "tvaEnvSustainLevel",
+      "label": "Amp Env Sustain Level",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 70 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 63,
+      "id": "tvaEnvT4",
+      "label": "Amp Env T4",
+      "section": "amp",
+      "group": "Amp Envelope",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (value range like the filter envelope). Initial value in the editor: display 50 (confirmed on the device)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 107,
+      "id": "tvaLfoSelect",
+      "label": "TVA LFO Select",
+      "section": "amp",
+      "group": "Amp Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device (sent)",
+      "options": [
+        {
+          "value": 0,
+          "label": "LFO 1"
+        },
+        {
+          "value": 127,
+          "label": "LFO 2"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 108,
+      "id": "tvaLfoDepth",
+      "label": "TVA LFO Depth",
+      "section": "amp",
+      "group": "Amp Modulation",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (measured identical to CC 102)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 91,
+      "id": "fxbReverbLevel",
+      "label": "FX B Reverb Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 92,
+      "id": "fxbDelayLLevel",
+      "label": "FX B Delay L Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 93,
+      "id": "fxbChorusLevel",
+      "label": "FX B Chorus Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 94,
+      "id": "fxbDelayCLevel",
+      "label": "FX B Delay C Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 95,
+      "id": "fxbDelayRLevel",
+      "label": "FX B Delay R Level",
+      "section": "fx",
+      "group": "FX B",
+      "send": false,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 19,
+      "id": "lfo1Waveform",
+      "label": "LFO1 Waveform",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device (sent)",
+      "options": [
+        {
+          "value": 0,
+          "label": "Triangle"
+        },
+        {
+          "value": 32,
+          "label": "Sawtooth"
+        },
+        {
+          "value": 64,
+          "label": "Square"
+        },
+        {
+          "value": 95,
+          "label": "Sample & Hold"
+        },
+        {
+          "value": 127,
+          "label": "Random"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 14,
+      "id": "lfo1Rate",
+      "label": "LFO1 Rate",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 70 (CC 89)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 15,
+      "id": "lfo1Delay",
+      "label": "LFO1 Delay",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100 plus Release; CC 0-126 mapped linearly to 0..100 (ASSUMED, check at the end values), CC 127 = Release (the LFO starts only when the key is released)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 16,
+      "id": "lfo1Fade",
+      "label": "LFO1 Fade",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 17,
+      "id": "lfo1Offset",
+      "label": "LFO1 Offset",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Three positions observed on the device. Initial value (device default): 0 (CC 64)",
+      "options": [
+        {
+          "value": 0,
+          "label": "−"
+        },
+        {
+          "value": 64,
+          "label": "0"
+        },
+        {
+          "value": 127,
+          "label": "+"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 18,
+      "id": "lfo1KeyTrigger",
+      "label": "LFO1 Key Trigger",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch; off = 0, on = 127 (confirmed on the device). Initial value (device default): on",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 96,
+      "id": "lfo1RateSync",
+      "label": "LFO1 Rate Sync",
+      "section": "lfo",
+      "group": "LFO1",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on (COMMON > LFO 1.SYn). Has no effect on the device yet, disabled in the editor",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": true,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 23,
+      "id": "lfo2Waveform",
+      "label": "LFO2 Waveform",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Enum; values observed on the device; in the chart LFO2 Waveform comes BEFORE Offset (reversed for LFO1)",
+      "options": [
+        {
+          "value": 0,
+          "label": "Triangle"
+        },
+        {
+          "value": 32,
+          "label": "Sawtooth"
+        },
+        {
+          "value": 64,
+          "label": "Square"
+        },
+        {
+          "value": 95,
+          "label": "Sample & Hold"
+        },
+        {
+          "value": 127,
+          "label": "Random"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 20,
+      "id": "lfo2Rate",
+      "label": "LFO2 Rate",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100; CC 0-127 mapped linearly to the display range (confirmed on the device). Initial value in the editor: display 70 (CC 89)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 21,
+      "id": "lfo2Delay",
+      "label": "LFO2 Delay",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        0,
+        100
+      ],
+      "needsVerification": false,
+      "note": "Display 0..100 plus Release; CC 0-126 mapped linearly to 0..100 (ASSUMED, check at the end values), CC 127 = Release (the LFO starts only when the key is released)",
+      "options": [],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 22,
+      "id": "lfo2Fade",
+      "label": "LFO2 Fade",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": [
+        -50,
+        50
+      ],
+      "needsVerification": false,
+      "note": "Display -50..+50; CC 0-127 mapped linearly to the display range, CC 64 = 0 (confirmed on the device)",
+      "options": [],
+      "bipolar": true,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": 64
+    },
+    {
+      "cc": 24,
+      "id": "lfo2Offset",
+      "label": "LFO2 Offset",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Three positions observed on the device. Initial value (device default): 0 (CC 64)",
+      "options": [
+        {
+          "value": 0,
+          "label": "−"
+        },
+        {
+          "value": 64,
+          "label": "0"
+        },
+        {
+          "value": 127,
+          "label": "+"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 25,
+      "id": "lfo2KeyTrigger",
+      "label": "LFO2 Key Trigger",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch; off = 0, on = 127 (confirmed on the device). Initial value (device default): on",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": false,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    },
+    {
+      "cc": 97,
+      "id": "lfo2RateSync",
+      "label": "LFO2 Rate Sync",
+      "section": "lfo",
+      "group": "LFO2",
+      "send": true,
+      "receive": true,
+      "valueRange": [
+        0,
+        127
+      ],
+      "scale": null,
+      "needsVerification": false,
+      "note": "Switch off/on (COMMON > LFO 2.SYn). Has no effect on the device yet, disabled in the editor",
+      "options": [
+        {
+          "value": 0,
+          "label": "Off"
+        },
+        {
+          "value": 127,
+          "label": "On"
+        }
+      ],
+      "bipolar": false,
+      "noteValue": false,
+      "disabledInEditor": true,
+      "ignoreIncoming": false,
+      "noteAnchor": null,
+      "center": null
+    }
+  ]
+}
