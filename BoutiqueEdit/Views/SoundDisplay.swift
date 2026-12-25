@@ -1,16 +1,19 @@
 import SwiftUI
 
-/// Sound display of the header area: dark title bar with device name and part (a click on the part opens the part
-/// settings), below it bank, slot and name of the sound (a click opens the library) and a row of symbol buttons:
-/// previous / next sound and send to the device.
+/// Sound display of the header area.
+/// - Dark title bar: device name with connection dot (a click opens the MIDI connection settings) and the part
+///   (a click opens the part settings).
+/// - Below it: bank, slot and name of the sound (a click opens the library) and a row of symbol buttons
+///   (previous / next sound, send to the device).
 struct SoundDisplay: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var part: PartState
     @State private var showLibrary = false
     @State private var showParts = false
+    @State private var showConnection = false
 
     static let titleBarColor = Color(white: 0.2)
-    static let screenColor = Color(red: 0.79, green: 0.83, blue: 0.90)
+    static let screenColor = Color(red: 0.86, green: 0.90, blue: 0.95)
     static let inkColor = Color(white: 0.12)
     static let width: CGFloat = 220
     /// Same corner radius as the editor boxes (SideTitledBox).
@@ -43,7 +46,26 @@ struct SoundDisplay: View {
 
     private var titleBar: some View {
         HStack {
-            Text(JD08Device.shortName)
+            Button {
+                showConnection = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text(JD08Device.shortName)
+                    Circle()
+                        .fill(model.midi.deviceFound ? Color.green : Color.red)
+                        .frame(width: 7, height: 7)
+                }
+                .padding(.horizontal, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(model.midi.deviceFound ? "Device connected" : "No Device found")
+            .popover(isPresented: $showConnection, arrowEdge: .bottom) {
+                ConnectionPanel(midi: model.midi)
+                    .padding(.top, 12)
+                    .frame(width: 240)
+                    .foregroundStyle(Color.primary)
+            }
             Spacer()
             Button {
                 showParts = true
@@ -74,7 +96,7 @@ struct SoundDisplay: View {
             VStack(alignment: .leading, spacing: 1) {
                 infoRow
                 Text(part.loaded?.name ?? "Untitled")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 17, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }

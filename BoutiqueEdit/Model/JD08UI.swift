@@ -8,20 +8,10 @@ enum JD08Device {
 
 /// Pages of the main area: Tones combines wavegenerator, filter, amplifier and LFO; the header buttons
 /// Effects and Controller switch to the other two.
-enum JD08Page: String, CaseIterable, Identifiable {
+enum JD08Page {
     case controller
     case tones
     case effects
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .controller:  return "Controller"
-        case .tones:       return "Tones"
-        case .effects:     return "Effects"
-        }
-    }
 
     var symbolName: String {
         switch self {

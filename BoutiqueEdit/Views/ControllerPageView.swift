@@ -3,7 +3,6 @@ import SwiftUI
 /// "Controller" page: the controller groups (Performance etc.). Part and channel settings live in the display popover.
 struct ControllerPageView: View {
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
 
     /// Parameters that are operated elsewhere: header area (Level, Layer, Tone, Solo, Legato, Unison,
     /// Portamento) and Bender Range.

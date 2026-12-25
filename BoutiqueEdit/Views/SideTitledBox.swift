@@ -16,7 +16,8 @@ private enum BoxColors {
     })
 }
 
-/// Box with a dark side marker (same tone as the title bar of the sound display) on the left that holds the title rotated (reading bottom to top).
+/// Box with a dark side marker on the left (same tone as the title bar of the sound display) that holds the title
+/// rotated (reading bottom to top).
 /// Replaces GroupBox with the title above.
 struct SideTitledBox<Content: View>: View {
     let title: String

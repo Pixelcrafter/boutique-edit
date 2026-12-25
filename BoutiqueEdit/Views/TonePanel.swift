@@ -166,20 +166,3 @@ struct HeaderToggleStyle: ButtonStyle {
             .contentShape(Rectangle())
     }
 }
-
-/// Flat gray button with the height of the tone selector (24 pt).
-struct ToneButtonStyle: ButtonStyle {
-    let width: CGFloat
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .lineLimit(1)
-            .fixedSize()
-            .frame(width: width, height: 24)
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.secondary.opacity(configuration.isPressed ? 0.35 : 0.15))
-            )
-            .contentShape(Rectangle())
-    }
-}

@@ -174,5 +174,4 @@ enum JD08ParameterMap {
     ]
 
     static let byCC: [UInt8: JD08Parameter] = Dictionary(uniqueKeysWithValues: all.map { ($0.cc, $0) })
-    static let byID: [String: JD08Parameter] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 }
