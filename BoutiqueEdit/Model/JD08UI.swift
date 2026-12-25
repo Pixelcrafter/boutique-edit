@@ -1,6 +1,13 @@
 import Foundation
 
-/// Pages of the navigation sidebar: Tones combines wavegenerator, filter, amplifier and LFO.
+/// Names of the supported device (more Boutique devices will follow).
+enum JD08Device {
+    static let name = "Roland JD-08"
+    static let shortName = "JD-08"
+}
+
+/// Pages of the main area: Tones combines wavegenerator, filter, amplifier and LFO; the header buttons
+/// Effects and Controller switch to the other two.
 enum JD08Page: String, CaseIterable, Identifiable {
     case controller
     case tones
@@ -10,7 +17,7 @@ enum JD08Page: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .controller:  return "Parts & Controller"
+        case .controller:  return "Controller"
         case .tones:       return "Tones"
         case .effects:     return "Effects"
         }

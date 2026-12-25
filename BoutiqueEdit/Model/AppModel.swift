@@ -7,6 +7,13 @@ enum PartID: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+/// A running transfer of values to the device (for the progress display).
+struct SendActivity: Equatable {
+    let id = UUID()
+    let start: Date
+    let duration: Double
+}
+
 /// Control state of a part: one value set per tone (A-D) (CC number -> 0...127), plus layer mask and MIDI channel.
 /// On the device, the sound CCs act on the active tone; `values` therefore always shows the value set of the active tone.
 final class PartState: ObservableObject {
@@ -20,6 +27,10 @@ final class PartState: ObservableObject {
     /// Layer bit mask (CC 111): A = 1, B = 2, C = 4, D = 8.
     @Published var layerMask: Int = 15
     @Published var channel: Int
+    /// Sound of the library that was loaded or saved last (nil: none).
+    @Published var loaded: LoadedSound?
+    /// Set while values are being sent to the device (nil: idle).
+    @Published var sending: SendActivity?
 
     init(channel: Int) {
         self.channel = channel
@@ -43,6 +54,64 @@ final class PartState: ObservableObject {
         } else {
             toneValues[activeTone][cc] = value
         }
+    }
+
+    /// Tone parameters that belong to a sound (and that "Send to JD" sends).
+    static let toneSoundCCs: [UInt8] = {
+        let sections: Set<JD08Section> = [.pitch, .filter, .amp, .lfo]
+        return JD08ParameterMap.all
+            .filter { sections.contains($0.section) && $0.canReceive && !$0.isDisabled && !$0.isMomentary }
+            .map { $0.cc }
+            .sorted()
+    }()
+
+    /// Part-level parameters that belong to a sound: controller and effects, without layer and active tone
+    /// (stored separately) and without performance controls (mod wheel, expression, pedals).
+    static let partSoundCCs: [UInt8] = {
+        let excluded: Set<UInt8> = [JD08CC.Part.layer, JD08CC.Part.activeTone, JD08CC.Part.modWheel, JD08CC.Part.expression]
+        return JD08ParameterMap.all
+            .filter { PartState.isPartLevel($0.cc) && $0.canReceive && !$0.isDisabled && !$0.isMomentary && !excluded.contains($0.cc) }
+            // Parameters that depend on a switch (Portamento Time) go after it so the device does not ignore them.
+            .sorted { lhs, rhs in
+                let l = lhs.requiresCC != nil, r = rhs.requiresCC != nil
+                return l == r ? lhs.cc < rhs.cc : !l
+            }
+            .map { $0.cc }
+    }()
+
+    /// All values of the sound (defaults filled in), as stored in the library.
+    func soundData() -> SoundData {
+        var tones: [[String: Int]] = []
+        for tone in 0..<4 {
+            var values: [String: Int] = [:]
+            for cc in Self.toneSoundCCs { values[String(cc)] = value(for: cc, tone: tone) }
+            tones.append(values)
+        }
+        var part: [String: Int] = [:]
+        for cc in Self.partSoundCCs { part[String(cc)] = value(for: cc) }
+        return SoundData(toneValues: tones, partValues: part, layerMask: layerMask, activeTone: activeTone)
+    }
+
+    /// Takes over the values of a sound (performance controls such as pedals stay as they are).
+    func apply(_ data: SoundData) {
+        var tones: [[UInt8: Int]] = Array(repeating: [:], count: 4)
+        for (tone, values) in data.toneValues.prefix(4).enumerated() {
+            for (key, value) in values {
+                if let cc = UInt8(key) { tones[tone][cc] = max(0, min(127, value)) }
+            }
+        }
+        toneValues = tones
+        for (key, value) in data.partValues {
+            if let cc = UInt8(key) { partValues[cc] = max(0, min(127, value)) }
+        }
+        layerMask = data.layerMask & 15
+        activeTone = max(0, min(3, data.activeTone))
+    }
+
+    /// true if the settings differ from the loaded library sound.
+    var isModified: Bool {
+        guard let loaded = loaded else { return false }
+        return loaded.data != soundData()
     }
 
     /// The option whose value is closest to the current CC value (e.g. for received in-between values).
@@ -82,6 +151,7 @@ struct MonitorEntry: Identifiable {
 
 final class AppModel: ObservableObject {
     let midi = MIDIManager()
+    let library = SoundLibrary()
     /// Channels correspond to the device settings CH.A / CH.B and must match the JD-08.
     let partA = PartState(channel: 1)
     let partB = PartState(channel: 2)
@@ -109,6 +179,9 @@ final class AppModel: ObservableObject {
         }
         // Forward MIDI status changes (endpoints, selection) to the UI.
         midi.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &cancellables)
+        library.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
     }
@@ -147,23 +220,25 @@ final class AppModel: ObservableObject {
     /// "Send to JD": sends all values of wavegenerator, filter, amplifier and LFO 1/2 for all four tones
     /// plus Solo, Legato, Unison and Portamento to the device (staggered). Effects, layers and controller values
     /// are left untouched; afterwards the previously active tone is selected again.
-    func sendAllValues(part: PartState) {
+    /// With `full` (loading a library sound) all part-level values of the sound and the layer mask are sent as well.
+    func sendAllValues(part: PartState, full: Bool = false) {
         let channel = part.channel
-        let toneSections: Set<JD08Section> = [.pitch, .filter, .amp, .lfo]
-        let toneCCs = JD08ParameterMap.all
-            .filter { toneSections.contains($0.section) && $0.canReceive && !$0.isDisabled && !$0.isMomentary }
-            .map { $0.cc }
-            .sorted()
         let original = part.activeTone
         var messages: [(cc: UInt8, value: Int)] = []
         for tone in 0..<4 {
             messages.append((JD08CC.Part.activeTone, 1 << tone))
-            for cc in toneCCs where cc != JD08CC.Part.layer && cc != JD08CC.Part.activeTone {
+            for cc in PartState.toneSoundCCs {
                 messages.append((cc, part.value(for: cc, tone: tone)))
             }
         }
-        for cc in JD08CC.partValuesToSend where JD08ParameterMap.byCC[cc]?.canReceive == true {
+        let partCCs = full
+            ? PartState.partSoundCCs
+            : JD08CC.partValuesToSend.filter { JD08ParameterMap.byCC[$0]?.canReceive == true }
+        for cc in partCCs {
             messages.append((cc, part.value(for: cc)))
+        }
+        if full {
+            messages.append((JD08CC.Part.layer, part.layerMask))
         }
         messages.append((JD08CC.Part.activeTone, 1 << original))
         var delay = 0.0
@@ -173,7 +248,27 @@ final class AppModel: ObservableObject {
                 self?.midi.sendCC(channel: channel, cc: message.cc, value: message.value)
             }
             // Leave some room after a tone selection so the device can switch.
-            delay += message.cc == JD08CC.Part.activeTone ? 0.03 : 0.004
+            delay += Self.pause(after: message.cc)
+        }
+        markSending(part, duration: delay)
+    }
+
+    /// Marks the part as "sending" for the given time (the display shows a progress bar meanwhile).
+    private func markSending(_ part: PartState, duration: Double) {
+        let activity = SendActivity(start: Date(), duration: max(duration, 0.1))
+        part.sending = activity
+        DispatchQueue.main.asyncAfter(deadline: .now() + activity.duration + 0.05) { [weak part] in
+            if part?.sending?.id == activity.id { part?.sending = nil }
+        }
+    }
+
+    /// Time to leave after a message before the next one, so that the device can keep up. Selecting a tone and
+    /// especially loading a new waveform take the JD-08 a moment; messages arriving meanwhile can get lost.
+    private static func pause(after cc: UInt8) -> Double {
+        switch cc {
+        case JD08CC.Part.activeTone: return 0.05
+        case JD08CC.Wavegenerator.waveform: return 0.15
+        default: return 0.006
         }
     }
 
@@ -198,17 +293,21 @@ final class AppModel: ObservableObject {
         let layerMask = part.layerMask
         // Device
         midi.sendCC(channel: channel, cc: JD08CC.Part.activeTone, value: 1 << target)
-        let step = 0.004
-        for (index, item) in items.enumerated() {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.03 + step * Double(index)) { [weak self] in
+        var delay = Self.pause(after: JD08CC.Part.activeTone)
+        for item in items {
+            let at = delay
+            DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak self] in
                 self?.midi.sendCC(channel: channel, cc: item.cc, value: item.value)
             }
+            delay += Self.pause(after: item.cc)
         }
         if layerChanged {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.06 + step * Double(items.count)) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + 0.03) { [weak self] in
                 self?.midi.sendCC(channel: channel, cc: JD08CC.Part.layer, value: layerMask)
             }
+            delay += 0.03
         }
+        markSending(part, duration: delay)
     }
 
     /// Applies a status change from the device (CC 111/112) or a sound value for the active tone.

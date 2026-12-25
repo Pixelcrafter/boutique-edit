@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Parts & Controller" page: part selection with MIDI channel, followed by the controller groups (Performance etc.).
+/// "Controller" page: the controller groups (Performance etc.). Part and channel settings live in the display popover.
 struct ControllerPageView: View {
     @ObservedObject var part: PartState
     @EnvironmentObject var model: AppModel
@@ -29,10 +29,6 @@ struct ControllerPageView: View {
     }
 
     var body: some View {
-        SideTitledBox("Parts") {
-            PartsView(partA: model.partA, partB: model.partB)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
         ForEach(groups) { group in
             SideTitledBox(group.name) {
                 VStack(spacing: 6) {

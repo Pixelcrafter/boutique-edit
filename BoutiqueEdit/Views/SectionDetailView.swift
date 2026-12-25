@@ -24,7 +24,7 @@ struct SectionDetailView: View {
                         ControllerPageView(part: part)
                     }
                 }
-                .padding()
+                .padding(16)
                 .frame(width: max(geo.size.width, minContentWidth), alignment: .leading)
             }
         }

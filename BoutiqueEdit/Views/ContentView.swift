@@ -3,7 +3,8 @@ import AppKit
 
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
-    @State private var selection: JD08Page = .tones
+    @State private var page: JD08Page = .tones
+    @State private var selectedDevice = JD08Device.name
 
     var body: some View {
         // Fixed sidebar over the full window height (traffic-light buttons inside); on the right a header area with the
@@ -16,15 +17,14 @@ struct ContentView: View {
                 .layoutPriority(1)
             Divider()
             VStack(spacing: 0) {
-                TonePanel(part: model.currentPart)
+                TonePanel(part: model.currentPart, page: $page)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
                     .padding(.top, 12)
                     .padding(.bottom, 10)
                     .background(Color(nsColor: .windowBackgroundColor))
                 Divider()
-                SectionDetailView(page: selection, part: model.currentPart)
-                    .id(selection)
+                SectionDetailView(page: page, part: model.currentPart)
+                    .id(page)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
             .frame(minWidth: 0, maxWidth: .infinity)
@@ -35,22 +35,24 @@ struct ContentView: View {
         .ignoresSafeArea(.container, edges: .top)
     }
 
-    /// Custom sidebar made of buttons (instead of List selection) so that clicks reliably register.
+    /// Custom sidebar made of buttons (instead of List selection) so that clicks reliably register:
+    /// device list on top, MIDI connection and monitor below.
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("JD-08")
+                    Text("Device")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)
                         .padding(.top, 44)
                         .padding(.bottom, 4)
-                    ForEach(JD08Page.allCases) { section in
+                    // Only the JD-08 for now; further Boutique devices will be listed here.
+                    ForEach([JD08Device.name], id: \.self) { device in
                         Button {
-                            selection = section
+                            selectedDevice = device
                         } label: {
-                            Label(section.title, systemImage: section.symbolName)
+                            Text(device)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, 6)
                                 .padding(.horizontal, 10)
@@ -59,7 +61,7 @@ struct ContentView: View {
                         .buttonStyle(.plain)
                         .background(
                             RoundedRectangle(cornerRadius: 6)
-                                .fill(selection == section ? Color.accentColor.opacity(0.25) : Color.clear)
+                                .fill(selectedDevice == device ? Color.accentColor.opacity(0.25) : Color.clear)
                         )
                         .padding(.horizontal, 6)
                     }

@@ -19,6 +19,14 @@ Minimum system: macOS 26. Swift language version 5.
 - Parameters marked ⚠ have no documented value encoding in the Roland chart (switches, enums). The MIDI monitor in the sidebar
   shows incoming CCs when you turn knobs on the device, which helps to work out the values.
 
+## Sound library
+
+Sounds are stored locally in `~/Library/Application Support/BoutiqueEdit/Library/` (one JSON file per bank, 8 x 8 slots,
+any number of banks). A sound holds all four tones, the layer mask, the active tone and the part-level values
+(controller and effects); pedals, mod wheel and expression are not part of it. The LED display in the header shows the
+sound loaded last (EDIT = changed since), the arrows step through the library and a click opens the library dialog
+(search by name and tag, save, load, rename, delete, drag to move). Loading a sound sends all of its values to the JD-08.
+
 ## Structure
 
 ```
@@ -29,6 +37,8 @@ BoutiqueEdit/
   Model/AppModel.swift           State per part (values per tone), copy/send, MIDI monitor
   Model/JD08ParameterMap.swift   CC table (generated from the Roland chart)
   Model/JD08CC.swift             Named CC numbers for the views
+  Model/SoundLibrary.swift       Sound library: banks of 8 x 8 slots, JSON storage
+  Model/AppModel+Library.swift   Load, save, rename, delete and move sounds
   Model/JD08UI.swift             Navigation pages, note names
   Views/                         User interface (see below)
 Docs/

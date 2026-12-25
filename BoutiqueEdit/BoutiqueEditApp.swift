@@ -8,10 +8,10 @@ struct BoutiqueEditApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(model)
-                .frame(minWidth: 1160, maxWidth: 1330, minHeight: 640, maxHeight: 1280)
+                .frame(minWidth: 1360, maxWidth: 1480, minHeight: 640, maxHeight: 1280)
         }
         .windowStyle(.hiddenTitleBar)
-        // Window size follows the limits of the content (min. 1160 x 640, max. 1330 x 1280)
+        // Window size follows the limits of the content (min. 1360 x 640, max. 1480 x 1280)
         .windowResizability(.contentSize)
     }
 }
