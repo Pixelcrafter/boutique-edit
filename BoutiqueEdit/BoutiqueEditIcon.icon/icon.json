@@ -1,0 +1,42 @@
+{
+  "fill" : {
+    "linear-gradient" : [
+      "extended-gray:1.00000,1.00000",
+      "srgb:0.89878,0.89878,0.89878,1.00000"
+    ]
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : true,
+          "image-name" : "boutique-edit-icon-layer-sunblind.svg",
+          "name" : "boutique-edit-icon-layer-sunblind",
+          "opacity" : 1
+        },
+        {
+          "glass" : true,
+          "image-name" : "boutique-edit-icon-layer-knob.svg",
+          "name" : "boutique-edit-icon-layer-knob",
+          "opacity" : 1
+        },
+        {
+          "glass" : false,
+          "image-name" : "boutique-edit-icon-layer-window.svg",
+          "name" : "boutique-edit-icon-layer-window"
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}

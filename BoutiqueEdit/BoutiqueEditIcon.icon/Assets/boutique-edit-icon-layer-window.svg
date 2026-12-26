@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 824 824" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,-2721.178835,-1130)">
+        <g id="boutique-edit-icon-layer-window" transform="matrix(0.429167,0,0,0.762963,2721.178835,267.851852)">
+            <rect x="0" y="1130" width="1920" height="1080" style="fill:none;"/>
+            <g id="Fenster" transform="matrix(2.210062,0,0,1.523931,-171.551633,800.841531)">
+                <path d="M740.255,300C796.41,300 842,337.191 842,382.999L842,763.001C842,808.809 796.41,846 740.255,846L283.745,846C227.59,846 182,808.809 182,763.001L182,382.999C182,337.191 227.59,300 283.745,300L740.255,300Z" style="fill:url(#_Radial1);"/>
+            </g>
+            <g transform="matrix(2.210062,0,0,1.523931,-171.551633,800.841531)">
+                <path d="M740.255,300C796.41,300 842,337.191 842,382.999L842,763.001C842,808.809 796.41,846 740.255,846L283.745,846C227.59,846 182,808.809 182,763.001L182,382.999C182,337.191 227.59,300 283.745,300L740.255,300ZM740.255,313.761L283.745,313.761C236.901,313.761 198.869,344.786 198.869,382.999L198.869,763.001C198.869,801.214 236.901,832.239 283.745,832.239L740.255,832.239C787.099,832.239 825.131,801.214 825.131,763.001L825.131,382.999C825.131,344.786 787.099,313.761 740.255,313.761Z" style="fill:url(#_Linear2);"/>
+            </g>
+        </g>
+    </g>
+    <defs>
+        <radialGradient id="_Radial1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(389.308408,0,0,389.308408,512,581.600651)"><stop offset="0" style="stop-color:rgb(245,245,245);stop-opacity:1"/><stop offset="0.47" style="stop-color:rgb(238,236,232);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(221,213,196);stop-opacity:1"/></radialGradient>
+        <linearGradient id="_Linear2" x1="0" y1="0" x2="1" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="matrix(-0,365.951594,-448.602756,-0,512,391.1384)"><stop offset="0" style="stop-color:rgb(202,195,178);stop-opacity:1"/><stop offset="1" style="stop-color:rgb(217,209,191);stop-opacity:1"/></linearGradient>
+    </defs>
+</svg>
