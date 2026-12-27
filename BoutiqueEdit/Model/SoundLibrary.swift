@@ -46,7 +46,6 @@ struct SoundBank: Codable, Identifiable, Equatable {
     }
 
     var firstFreeSlot: Int? { slots.firstIndex(where: { $0 == nil }) }
-    var usedCount: Int { slots.compactMap { $0 }.count }
 }
 
 /// The sound a part has loaded or saved last, with the values at that moment (to detect later edits).
@@ -67,6 +66,8 @@ struct SoundHit: Identifiable {
 
 final class SoundLibrary: ObservableObject {
     @Published private(set) var banks: [SoundBank] = []
+    /// Catalog of all tags ever assigned, sorted alphabetically. Tags stay in the catalog when no sound uses them anymore.
+    @Published private(set) var tagCatalog: [String] = []
     @Published var lastError: String?
 
     private let directory: URL
@@ -80,6 +81,9 @@ final class SoundLibrary: ObservableObject {
         if banks.isEmpty {
             addBank(named: "Bank 1")
         }
+        loadTagCatalog()
+        // Tags of existing sounds always belong to the catalog (also for libraries saved before the catalog existed).
+        registerTags(banks.flatMap { $0.slots.compactMap { $0 }.flatMap(\.tags) })
     }
 
     // MARK: - Lookup
@@ -152,6 +156,23 @@ final class SoundLibrary: ObservableObject {
     func setSound(_ sound: Sound?, bankID: UUID, index: Int) {
         guard (0..<SoundBank.capacity).contains(index) else { return }
         update(bankID) { $0.slots[index] = sound }
+        if let sound { registerTags(sound.tags) }
+    }
+
+    /// Adds tags to the catalog (case-insensitive, no duplicates).
+    func registerTags(_ tags: [String]) {
+        var known = Set(tagCatalog.map { $0.lowercased() })
+        var added = false
+        for tag in tags {
+            let trimmed = tag.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty && known.insert(trimmed.lowercased()).inserted {
+                tagCatalog.append(trimmed)
+                added = true
+            }
+        }
+        guard added else { return }
+        tagCatalog.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        persistTagCatalog()
     }
 
     /// Swaps two slots of a bank (moves a sound to an empty slot, or exchanges two sounds).
@@ -180,6 +201,27 @@ final class SoundLibrary: ObservableObject {
             try data.write(to: fileURL(for: bank), options: .atomic)
         } catch {
             lastError = "Could not save the library: \(error.localizedDescription)"
+        }
+    }
+
+    private var tagCatalogURL: URL { directory.appendingPathComponent("tags.json") }
+
+    private func loadTagCatalog() {
+        guard let data = try? Data(contentsOf: tagCatalogURL) else { return }
+        do {
+            tagCatalog = try JSONDecoder().decode([String].self, from: data)
+        } catch {
+            lastError = "Could not read tags.json: \(error.localizedDescription)"
+        }
+    }
+
+    private func persistTagCatalog() {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted]
+        do {
+            try encoder.encode(tagCatalog).write(to: tagCatalogURL, options: .atomic)
+        } catch {
+            lastError = "Could not save the tag catalog: \(error.localizedDescription)"
         }
     }
 

@@ -23,9 +23,13 @@ Minimum system: macOS 26. Swift language version 5.
 
 Sounds are stored locally in `~/Library/Application Support/BoutiqueEdit/Library/` (one JSON file per bank, 8 x 8 slots,
 any number of banks). A sound holds all four tones, the layer mask, the active tone and the part-level values
-(controller and effects); pedals, mod wheel and expression are not part of it. The LED display in the header shows the
-sound loaded last (EDIT = changed since), the arrows step through the library and a click opens the library dialog
-(search by name and tag, save, load, rename, delete, drag to move). Loading a sound sends all of its values to the JD-08.
+(controller and effects); pedals, mod wheel and expression are not part of it. The sound display in the header shows
+the sound loaded last (EDIT = changed since), the arrows step through the library and a click on the name opens the
+library dialog. There you search by name and tag, pick a slot in the 8 x 8 grid and save (name and tags are edited in the
+side panel), load, delete or drag sounds to other slots. Loading a sound sends all of its values to the JD-08.
+
+Tags are collected in a catalog (`tags.json` next to the bank files) that offers them as suggestions while typing.
+A tag stays in the catalog when no sound uses it anymore.
 
 ## Structure
 
@@ -37,8 +41,8 @@ BoutiqueEdit/
   Model/AppModel.swift           State per part (values per tone), copy/send, MIDI monitor
   Model/JD08ParameterMap.swift   CC table (generated from the Roland chart)
   Model/JD08CC.swift             Named CC numbers for the views
-  Model/SoundLibrary.swift       Sound library: banks of 8 x 8 slots, JSON storage
-  Model/AppModel+Library.swift   Load, save, rename, delete and move sounds
+  Model/SoundLibrary.swift       Sound library: banks of 8 x 8 slots, tag catalog, JSON storage
+  Model/AppModel+Library.swift   Load, save, delete and move sounds
   Model/JD08UI.swift             Navigation pages, note names
   Views/                         User interface (see below)
 Docs/
@@ -54,7 +58,9 @@ center-biased slider, compact switches), `EnvelopeView` (described by an `Envelo
 
 Device-specific (JD-08 layout): `JD08CC`, `JD08ParameterMap`, the page composition in
 `SectionDetailView`/`TonesPageView`/`ControllerPageView`, `WavegeneratorView`, `FilterView`, `AmpView`,
-`FXView` and the header area `TonePanel`. Another Boutique device would get its own parameter table
+`FXView` and the header area `TonePanel` with `SoundDisplay` (device and part popovers via `ConnectionPanel`
+and `PartsView`) and the library dialog `SoundLibraryView` (tag editing in `TagViews`). The window sidebar is `Sidebar`
+with the `MonitorView`. Another Boutique device would get its own parameter table
 and CC constants and assemble its pages from the same building blocks.
 
 CC assignment source: Roland JD-08 Reference, MIDI Implementation Chart (Part), v1.00 –

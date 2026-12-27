@@ -14,22 +14,13 @@ extension AppModel {
         sendAllValues(part: part, full: true)
     }
 
-    /// Saves the current settings of the part to a slot (an existing sound there keeps its id and tags).
-    func saveSound(name: String, bankID: UUID, index: Int, part: PartState) {
+    /// Saves the current settings of the part with name and tags to a slot (an existing sound there keeps its id).
+    func saveSound(name: String, tags: [String], bankID: UUID, index: Int, part: PartState) {
         let existing = library.sound(bankID: bankID, index: index)
         let data = part.soundData()
-        let sound = Sound(id: existing?.id ?? UUID(), name: name, tags: existing?.tags ?? [], data: data)
+        let sound = Sound(id: existing?.id ?? UUID(), name: name, tags: tags, data: data)
         library.setSound(sound, bankID: bankID, index: index)
         part.loaded = LoadedSound(bankID: bankID, index: index, name: name, data: data)
-    }
-
-    func renameSound(bankID: UUID, index: Int, name: String) {
-        guard var sound = library.sound(bankID: bankID, index: index) else { return }
-        sound.name = name
-        library.setSound(sound, bankID: bankID, index: index)
-        for part in allParts where part.loaded?.bankID == bankID && part.loaded?.index == index {
-            part.loaded?.name = name
-        }
     }
 
     func deleteSound(bankID: UUID, index: Int) {
