@@ -1,15 +1,16 @@
 {
   "features" : [
+    "refractivity",
     "specular-location"
   ],
   "fill" : {
-    "solid" : "srgb:1.00000,1.00000,1.00000,1.00000"
+    "solid" : "srgb:0.95914,0.90288,0.75742,1.00000"
   },
   "groups" : [
     {
       "blend-mode-specializations" : [
         {
-          "value" : "plus-darker"
+          "value" : "normal"
         },
         {
           "appearance" : "dark",
@@ -20,72 +21,98 @@
           "value" : "hard-light"
         }
       ],
-      "blur-material" : 0.46,
+      "blur-material" : 0.43,
       "hidden" : false,
       "layers" : [
         {
-          "glass" : true,
-          "image-name" : "boutique-edit-icon-layer-sunblind.svg",
-          "name" : "boutique-edit-icon-layer-sunblind",
-          "opacity" : 1,
-          "position" : {
-            "scale" : 1.18,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "glass" : true,
           "image-name" : "boutique-edit-icon-layer-knob.svg",
-          "name" : "boutique-edit-icon-layer-knob",
-          "opacity" : 1,
-          "position" : {
-            "scale" : 1.18,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
-        },
-        {
-          "glass" : false,
-          "image-name" : "boutique-edit-icon-layer-window.svg",
-          "name" : "boutique-edit-icon-layer-window",
-          "opacity" : 0.73,
-          "position" : {
-            "scale" : 1.18,
-            "translation-in-points" : [
-              0,
-              0
-            ]
-          }
+          "name" : "boutique-edit-icon-layer-knob"
         }
       ],
       "lighting" : "combined",
       "name" : "Group",
-      "opacity" : 1,
+      "opacity" : 0.93,
       "position" : {
-        "scale" : 1.04,
+        "scale" : 1.24,
         "translation-in-points" : [
           0,
           0
         ]
       },
       "refractivity" : {
-        "depth" : 0.465859375,
-        "enabled" : false,
-        "strength" : 0.5685546875
+        "depth" : 0.2991015625,
+        "enabled" : true,
+        "strength" : 0.1664453125
       },
       "shadow" : {
         "kind" : "layer-color",
-        "opacity" : 0.43
+        "opacity" : 0.41
       },
       "specular" : "inside",
       "translucency" : {
         "enabled" : true,
-        "value" : 0.3
+        "value" : 0.51
+      }
+    },
+    {
+      "blend-mode-specializations" : [
+        {
+          "value" : "normal"
+        },
+        {
+          "appearance" : "dark",
+          "value" : "normal"
+        },
+        {
+          "appearance" : "tinted",
+          "value" : "normal"
+        }
+      ],
+      "blur-material" : 0.41,
+      "hidden" : false,
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "boutique-edit-icon-layer-sunblind.svg",
+          "name" : "boutique-edit-icon-layer-sunblind"
+        },
+        {
+          "glass" : false,
+          "image-name" : "boutique-edit-icon-layer-window.svg",
+          "name" : "boutique-edit-icon-layer-window"
+        }
+      ],
+      "lighting" : "combined",
+      "name" : "Group",
+      "opacity-specializations" : [
+        {
+          "value" : 1
+        },
+        {
+          "appearance" : "tinted",
+          "value" : 1
+        }
+      ],
+      "position" : {
+        "scale" : 1.24,
+        "translation-in-points" : [
+          0,
+          0
+        ]
+      },
+      "refractivity" : {
+        "depth" : 0.234140625,
+        "enabled" : true,
+        "strength" : -0.1107421875
+      },
+      "shadow" : {
+        "kind" : "layer-color",
+        "opacity" : 0.15
+      },
+      "specular" : "inside",
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.5
       }
     }
   ],
