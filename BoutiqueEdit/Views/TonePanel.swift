@@ -132,7 +132,7 @@ struct TonePanel: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, EditorLayout.pagePadding)
         .fixedSize(horizontal: false, vertical: true)
     }
 

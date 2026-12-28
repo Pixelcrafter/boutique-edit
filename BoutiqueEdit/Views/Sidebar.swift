@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sidebar of the main window: device list on top, MIDI monitor below (connection settings are in the sound display).
+/// Sidebar of the main window: device list (connection settings are in the sound display).
 /// Built from buttons (instead of List selection) so that clicks reliably register.
 struct Sidebar: View {
     @State private var selectedDevice = JD08Device.name
@@ -35,9 +35,6 @@ struct Sidebar: View {
                     }
                 }
             }
-            Divider()
-            MonitorView()
-                .frame(height: 220)
         }
     }
 }

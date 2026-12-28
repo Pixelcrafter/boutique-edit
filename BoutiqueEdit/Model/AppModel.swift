@@ -158,6 +158,8 @@ final class AppModel: ObservableObject {
 
     @Published var selectedPart: PartID = .a
     @Published var monitor: [MonitorEntry] = []
+    /// Whether the MIDI monitor window is open (for the Window menu entry).
+    @Published var monitorWindowOpen = false
 
     private var cancellables = Set<AnyCancellable>()
 

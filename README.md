@@ -16,7 +16,7 @@ Minimum system: macOS 26. Swift language version 5.
   so patch dump, patch query and saving over MIDI are not possible.
 - The MIDI channels of part A and B (`CH.A`, `CH.B` in the device menu *COMMON > MIDI*) must match the values in the app.
   Defaults in the app: A = 1, B = 2.
-- Parameters marked ⚠ have no documented value encoding in the Roland chart (switches, enums). The MIDI monitor in the sidebar
+- Parameters marked ⚠ have no documented value encoding in the Roland chart (switches, enums). The MIDI monitor (Window menu > Show MIDI Monitor)
   shows incoming CCs when you turn knobs on the device, which helps to work out the values.
 
 ## Sound library
@@ -60,8 +60,8 @@ area are collected in `EditorLayout`.
 Device-specific (JD-08 layout): `JD08CC`, `JD08ParameterMap`, the page composition in
 `SectionDetailView`/`TonesPageView`/`ControllerPageView`, `WavegeneratorView`, `FilterView`, `AmpView`,
 `FXView` and the header area `TonePanel` with `SoundDisplay` (device and part popovers via `ConnectionPanel`
-and `PartsView`) and the library dialog `SoundLibraryView` (tag editing in `TagViews`). The window sidebar is `Sidebar`
-with the `MonitorView`. Another Boutique device would get its own parameter table
+and `PartsView`) and the library dialog `SoundLibraryView` (tag editing in `TagViews`). The window sidebar is `Sidebar`; the
+`MonitorView` lives in its own window (`BoutiqueEditApp`). Another Boutique device would get its own parameter table
 and CC constants and assemble its pages from the same building blocks.
 
 CC assignment source: Roland JD-08 Reference, MIDI Implementation Chart (Part), v1.00 –

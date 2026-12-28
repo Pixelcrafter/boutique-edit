@@ -15,7 +15,7 @@ struct SoundDisplay: View {
     static let titleBarColor = Color(white: 0.2)
     static let screenColor = Color(red: 0.86, green: 0.90, blue: 0.95)
     static let inkColor = Color(white: 0.12)
-    static let width: CGFloat = 220
+    static let width: CGFloat = 250
     /// Same corner radius as the editor boxes (SideTitledBox).
     static let cornerRadius: CGFloat = 10
     private static let segments = 14

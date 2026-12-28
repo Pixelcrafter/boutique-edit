@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Shows incoming control changes. Also helps to work out unclear parameter encodings on the device.
+/// Shows incoming control changes (content of the separate MIDI monitor window). Also helps to work out unclear parameter encodings on the device.
 struct MonitorView: View {
     @EnvironmentObject var model: AppModel
 

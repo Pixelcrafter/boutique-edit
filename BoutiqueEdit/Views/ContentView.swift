@@ -10,7 +10,7 @@ struct ContentView: View {
         // common settings, separated from the content by a line.
         HStack(spacing: 0) {
             Sidebar()
-                .frame(width: 260)
+                .frame(width: 175)
                 .frame(maxHeight: .infinity)
                 .background(.regularMaterial)
                 .layoutPriority(1)
