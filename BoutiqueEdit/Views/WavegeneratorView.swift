@@ -3,8 +3,8 @@ import SwiftUI
 /// Whole wavegenerator section in one box, three columns:
 /// 1. Waveform (knob, selection field below), below that a row with Coarse, Fine and Random
 ///    (small knobs) and Key Follow (KF) as a dropdown
-/// 2. Envelope (graph, six small knobs) and Time Key Follow (TKF)
-/// 3. LFO1 and LFO2 (small knobs)
+/// 2. Envelope (graph, six small knobs and the Time Key Follow (TKF) knob)
+/// 3. LFO1 and LFO2 (small knobs side by side)
 struct WavegeneratorView: View {
     @ObservedObject var part: PartState
     @EnvironmentObject var model: AppModel
@@ -16,34 +16,40 @@ struct WavegeneratorView: View {
         ToneSectionLayout(envelope: .wavegenerator, timeKeyFollow: JD08CC.Wavegenerator.timeKeyFollow, part: part) {
             waveformColumn
         } last: {
-            VStack(spacing: 8) {
-                RotaryKnob(cc: JD08CC.Wavegenerator.lfo1Depth, title: "LFO1", part: part, size: ToneLayout.smallKnob)
-                RotaryKnob(cc: JD08CC.Wavegenerator.lfo2Depth, title: "LFO2", part: part, size: ToneLayout.smallKnob)
-                Spacer(minLength: 0)
+            HStack(alignment: .top, spacing: 0) {
+                RotaryKnob(cc: JD08CC.Wavegenerator.lfo1Depth, title: "LFO1", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell)
+                RotaryKnob(cc: JD08CC.Wavegenerator.lfo2Depth, title: "LFO2", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell)
             }
         }
     }
 
     private var waveformColumn: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 6) {
+            VStack(spacing: EditorLayout.innerSpacing) {
                 RotaryKnob(cc: JD08CC.Wavegenerator.waveform, title: "Waveform", part: part)
                 waveformMenu
             }
-            .frame(height: ToneLayout.upperBlockHeight, alignment: .top)
+            .frame(height: EditorLayout.upperBlockHeight, alignment: .top)
+            // Coarse, Fine, Random and the Key Follow dropdown (label above) in one row
             HStack(alignment: .top, spacing: 4) {
-                RotaryKnob(cc: JD08CC.Wavegenerator.coarse, title: "Coarse", part: part, size: ToneLayout.smallKnob)
-                    .frame(width: 64)
-                RotaryKnob(cc: JD08CC.Wavegenerator.fine, title: "Fine", part: part, size: ToneLayout.smallKnob)
-                    .frame(width: 64)
-                RotaryKnob(cc: JD08CC.Wavegenerator.random, title: "Rnd", part: part, size: ToneLayout.smallKnob)
-                    .frame(width: 64)
+                RotaryKnob(cc: JD08CC.Wavegenerator.coarse, title: "Coarse", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell + 4)
+                RotaryKnob(cc: JD08CC.Wavegenerator.fine, title: "Fine", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell + 4)
+                RotaryKnob(cc: JD08CC.Wavegenerator.random, title: "Rnd", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell + 4)
+                keyFollowMenu
+                    .padding(.leading, 8)
             }
-            // KF is level with TKF (spacing adjusted by eye, tweak if needed)
-            ParameterMenu(cc: JD08CC.Wavegenerator.keyFollow, title: "KF", part: part, width: 100, inline: true)
-                .padding(.top, 22)
+            .frame(width: EditorLayout.knobRowWidth, alignment: .leading)
             Spacer(minLength: 0)
         }
+    }
+
+    private var keyFollowMenu: some View {
+        ParameterMenu(cc: JD08CC.Wavegenerator.keyFollow, title: "KF", part: part, width: 84)
     }
 
     /// Selected waveform as text on a rounded, light gray field; a click opens the list of all waveforms.

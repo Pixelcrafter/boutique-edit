@@ -1,22 +1,7 @@
 import SwiftUI
 
-/// Shared dimensions of wavegenerator, filter and amplifier so that the envelopes line up vertically.
-enum ToneLayout {
-    /// First column (Waveform / Cutoff / Level with a row of knobs below).
-    static let firstColumnWidth: CGFloat = 260
-    /// Envelope column (graph 480 pt wide).
-    static let envelopeColumnWidth: CGFloat = EnvelopeView.graphWidth
-    /// LFO column; narrow so that the content sits close to the divider next to the envelope.
-    static let lfoColumnWidth: CGFloat = 96
-    /// Diameter of the small knobs.
-    static let smallKnob: CGFloat = 56
-    /// Height of the area above the knob row: "Envelope" title (20) + spacing (6) + graph (130) + spacing (2),
-    /// so that the knob row of the first column is level with the envelope knobs.
-    static let upperBlockHeight: CGFloat = 158
-}
-
 /// Three columns separated by vertical lines: freely designable on the left, the envelope (graph, knobs) in the middle
-/// with Time Key Follow (TKF) as a slider, and freely designable on the right (LFO assignment).
+/// with Time Key Follow (TKF) as the last knob, and freely designable on the right (LFO assignment).
 struct ToneSectionLayout<First: View, Last: View>: View {
     let envelope: EnvelopeSpec
     let timeKeyFollowCC: UInt8
@@ -34,23 +19,23 @@ struct ToneSectionLayout<First: View, Last: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: EditorLayout.columnSpacing) {
             first
-                .frame(width: ToneLayout.firstColumnWidth)
+                .frame(width: EditorLayout.firstColumnWidth)
             Divider()
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: EditorLayout.innerSpacing) {
                 Text("Envelope")
-                    .frame(height: 20, alignment: .leading)
-                EnvelopeView(spec: envelope, part: part)
-                CenteredSlider(cc: timeKeyFollowCC, title: "TKF", part: part)
+                    .font(EditorLayout.knobLabelFont)
+                    .frame(height: EditorLayout.envelopeHeaderHeight, alignment: .topLeading)
+                EnvelopeView(spec: envelope, timeKeyFollowCC: timeKeyFollowCC, part: part)
                 Spacer(minLength: 0)
             }
-            .frame(width: ToneLayout.envelopeColumnWidth, alignment: .leading)
+            .frame(width: EditorLayout.graphWidth, alignment: .leading)
             Divider()
             last
-                .frame(width: ToneLayout.lfoColumnWidth)
+                .frame(width: EditorLayout.lfoColumnWidth)
         }
-        .padding(8)
+        .padding(EditorLayout.boxPadding)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -65,7 +50,7 @@ struct LFOSelectColumn: View {
     var body: some View {
         VStack(spacing: 10) {
             ParameterSegmented(cc: selectCC, title: "LFO", part: part, shortLabel: Self.lastWord, titleAlignment: .center)
-            RotaryKnob(cc: depthCC, title: "LFO Depth", part: part, size: ToneLayout.smallKnob)
+            RotaryKnob(cc: depthCC, title: "LFO Depth", part: part, size: EditorLayout.smallKnob)
             Spacer(minLength: 0)
         }
     }

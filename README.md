@@ -52,9 +52,10 @@ Docs/
 
 ### Views
 
-Device-independent and reusable: `RotaryKnob`, `SideTitledBox`, `ParameterControls` (menu, segments, radio buttons,
-center-biased slider, compact switches), `EnvelopeView` (described by an `EnvelopeSpec`),
-`ToneSectionLayout` (three columns with the envelope in the middle), `LFOView`.
+Device-independent and reusable: `RotaryKnob`, `SideTitledBox`, `ParameterControls` (menu, segments, radio dot,
+compact switches), `EnvelopeView` (described by an `EnvelopeSpec`),
+`ToneSectionLayout` (three columns with the envelope in the middle), `LFOView`. All sizes and spacings of the editor
+area are collected in `EditorLayout`.
 
 Device-specific (JD-08 layout): `JD08CC`, `JD08ParameterMap`, the page composition in
 `SectionDetailView`/`TonesPageView`/`ControllerPageView`, `WavegeneratorView`, `FilterView`, `AmpView`,

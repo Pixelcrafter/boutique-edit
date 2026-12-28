@@ -30,7 +30,7 @@ struct ControllerPageView: View {
     var body: some View {
         ForEach(groups) { group in
             SideTitledBox(group.name) {
-                VStack(spacing: 6) {
+                VStack(spacing: EditorLayout.innerSpacing) {
                     ForEach(group.active) { parameter in
                         ParameterRow(parameter: parameter, part: part)
                         // Pitch bend and Bender Range belong with the mod wheel (Performance).
@@ -47,7 +47,7 @@ struct ControllerPageView: View {
                         }
                     }
                 }
-                .padding(8)
+                .padding(EditorLayout.boxPadding)
             }
         }
     }

@@ -56,7 +56,7 @@ struct FXView: View {
                 Text(title)
             }
             ForEach(knobs) { knob in
-                RotaryKnob(cc: knob.cc, title: knob.title, part: part, size: ToneLayout.smallKnob)
+                RotaryKnob(cc: knob.cc, title: knob.title, part: part, size: EditorLayout.smallKnob)
             }
             Spacer(minLength: 0)
         }

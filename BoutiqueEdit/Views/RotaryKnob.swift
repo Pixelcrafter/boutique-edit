@@ -9,7 +9,8 @@ struct RotaryKnob: View {
     @ObservedObject var part: PartState
     @EnvironmentObject var model: AppModel
 
-    var size: CGFloat = 72
+    /// Diameter.
+    var size: CGFloat = EditorLayout.largeKnob
     /// Deflection to the left/right, measured from the top center.
     private let sweep = 135.0
     /// Vertical travel in pixels for the whole value range.
@@ -77,39 +78,44 @@ struct RotaryKnob: View {
             let lo = spec.lo, hi = spec.hi, shown = spec.shown, centered = spec.centered
             let fraction = Double(shown - lo) / Double(max(hi - lo, 1))
             let angle = -sweep + fraction * 2 * sweep
+            let diameter = size
+            // Pixel constants of the drawing scale down for knobs smaller than 56 pt.
+            let s = min(1, diameter / 56)
             VStack(spacing: 0) {
                 Text(title)
+                    .font(EditorLayout.knobLabelFont)
                     .lineLimit(1)
                     .fixedSize()
                     .padding(.bottom, 2)
                 Canvas { ctx, canvasSize in
                     let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-                    let radius = canvasSize.width / 2 - 8
+                    let radius = canvasSize.width / 2 - 8 * s
                     // Scale track and value arc (from the center)
                     ctx.stroke(arc(center: center, from: -sweep, to: sweep, radius: radius),
                                with: .color(.secondary.opacity(0.3)),
-                               style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                               style: StrokeStyle(lineWidth: 3 * s, lineCap: .round))
                     ctx.stroke(arc(center: center, from: centered ? 0 : -sweep, to: angle, radius: radius),
                                with: .color(.accentColor),
-                               style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                               style: StrokeStyle(lineWidth: 3 * s, lineCap: .round))
                     // Helper marks: center position at the top (bipolar), or start and end at the bottom left/right
                     var mark = Path()
                     for degrees in (centered ? [0.0] : [-sweep, sweep]) {
-                        mark.move(to: point(center: center, degrees: degrees, radius: radius + 3))
-                        mark.addLine(to: point(center: center, degrees: degrees, radius: radius + 7))
+                        mark.move(to: point(center: center, degrees: degrees, radius: radius + 3 * s))
+                        mark.addLine(to: point(center: center, degrees: degrees, radius: radius + 7 * s))
                     }
                     ctx.stroke(mark, with: .color(.secondary), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                     // Knob body and pointer
-                    let knob = Path(ellipseIn: CGRect(x: center.x - (radius - 7), y: center.y - (radius - 7),
-                                                      width: (radius - 7) * 2, height: (radius - 7) * 2))
+                    let bodyRadius = radius - 7 * s
+                    let knob = Path(ellipseIn: CGRect(x: center.x - bodyRadius, y: center.y - bodyRadius,
+                                                      width: bodyRadius * 2, height: bodyRadius * 2))
                     ctx.fill(knob, with: .color(Color(nsColor: .controlBackgroundColor)))
                     ctx.stroke(knob, with: .color(.secondary.opacity(0.5)), lineWidth: 1)
                     var pointer = Path()
-                    pointer.move(to: point(center: center, degrees: angle, radius: (radius - 7) * 0.3))
-                    pointer.addLine(to: point(center: center, degrees: angle, radius: radius - 9))
-                    ctx.stroke(pointer, with: .color(.primary), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    pointer.move(to: point(center: center, degrees: angle, radius: bodyRadius * 0.3))
+                    pointer.addLine(to: point(center: center, degrees: angle, radius: radius - 9 * s))
+                    ctx.stroke(pointer, with: .color(.primary), style: StrokeStyle(lineWidth: 2.5 * s, lineCap: .round))
                 }
-                .frame(width: size, height: size)
+                .frame(width: diameter, height: diameter)
                 .contentShape(Circle())
                 .onTapGesture(count: 2) { apply(display: centered ? 0 : lo, parameter: parameter) }
                 .gesture(
@@ -125,7 +131,7 @@ struct RotaryKnob: View {
                 )
                 if !spec.isOptionList {
                     Text(valueText(parameter, spec: spec))
-                        .font(.body.monospacedDigit())
+                        .font(EditorLayout.knobValueFont)
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.top, -5)

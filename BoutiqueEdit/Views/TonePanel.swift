@@ -62,7 +62,7 @@ struct TonePanel: View {
 
             HStack(alignment: .center, spacing: 12) {
                 // Level (volume of all tones of the part)
-                RotaryKnob(cc: JD08CC.Part.toneLevel, title: "Level", part: part, size: ToneLayout.smallKnob)
+                RotaryKnob(cc: JD08CC.Part.toneLevel, title: "Level", part: part, size: EditorLayout.headerKnob)
 
                 HStack(alignment: .top, spacing: 6) {
                     // Edit tone (A-D) with the layer checkbox below
@@ -120,7 +120,7 @@ struct TonePanel: View {
                 Divider().frame(height: 64)
                 HStack(alignment: .center, spacing: 12) {
                     switchGrid([(JD08CC.Part.portamento, "Portamento"), (JD08CC.Part.portamentoMode, "Legato")])
-                    RotaryKnob(cc: JD08CC.Part.portamentoTime, title: "Time", part: part, size: ToneLayout.smallKnob)
+                    RotaryKnob(cc: JD08CC.Part.portamentoTime, title: "Time", part: part, size: EditorLayout.headerKnob)
                 }
                 Divider().frame(height: 64)
 

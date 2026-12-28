@@ -96,17 +96,17 @@ extension EnvelopeSpec {
 /// Nodes without a time or without a level CC only have the other degree of freedom.
 struct EnvelopeView: View {
     let spec: EnvelopeSpec
+    /// Time Key Follow: a knob at the end of the knob row.
+    let timeKeyFollowCC: UInt8
     @ObservedObject var part: PartState
     @EnvironmentObject var model: AppModel
 
-    static let graphHeight: CGFloat = 130
-    static let graphWidth: CGFloat = 480
     private let marginLeft: CGFloat = 16
     private let marginRight: CGFloat = 30
     private let holdLength: CGFloat = 36
     /// The guide lines extend this far beyond the maximum value range of the handles.
     private let guideOverhang: CGFloat = 10
-    private let verticalPadding: CGFloat = 22
+    private var verticalPadding: CGFloat { EditorLayout.graphVerticalPadding }
     private let handleSize: CGFloat = 12
 
     /// Values at the start of a drag (the translation is applied relative to them).
@@ -133,7 +133,7 @@ struct EnvelopeView: View {
     }
 
     private func yPosition(_ value: Int, cc: UInt8) -> CGFloat {
-        let usable = Self.graphHeight - 2 * verticalPadding
+        let usable = EditorLayout.graphHeight - 2 * verticalPadding
         let range = Self.range(for: cc)
         let fraction = (Double(value) - range.lowerBound) / (range.upperBound - range.lowerBound)
         return verticalPadding + usable * (1 - CGFloat(fraction))
@@ -186,16 +186,19 @@ struct EnvelopeView: View {
                 }
                 .coordinateSpace(name: "envelopeGraph")
             }
-            .frame(width: Self.graphWidth, height: Self.graphHeight)
+            .frame(width: EditorLayout.graphWidth, height: EditorLayout.graphHeight)
 
-            // Knobs (same order as in the curve), on a fixed 60 pt grid below the graph
+            // Knobs (same order as in the curve), on a fixed grid below the graph
             HStack(alignment: .top, spacing: 0) {
                 ForEach(spec.knobs) { knob in
-                    RotaryKnob(cc: knob.cc, title: knob.title, part: part, size: ToneLayout.smallKnob)
-                        .frame(width: 60)
+                    RotaryKnob(cc: knob.cc, title: knob.title, part: part, size: EditorLayout.smallKnob)
+                        .frame(width: EditorLayout.knobCell)
                 }
+                RotaryKnob(cc: timeKeyFollowCC, title: "TKF", part: part, size: EditorLayout.smallKnob)
+                    .frame(width: EditorLayout.knobCell)
+                    .padding(.leading, EditorLayout.tkfGap)
             }
-            .frame(width: Self.graphWidth, alignment: .leading)
+            .frame(width: EditorLayout.graphWidth, alignment: .leading)
         }
     }
 
@@ -246,7 +249,7 @@ struct EnvelopeView: View {
     private func dragLevel(cc: UInt8, _ drag: DragGesture.Value) {
         let start = startValue(cc)
         let range = Self.range(for: cc)
-        let usable = Double(Self.graphHeight - 2 * verticalPadding)
+        let usable = Double(EditorLayout.graphHeight - 2 * verticalPadding)
         let delta = -Double(drag.translation.height) / usable * (range.upperBound - range.lowerBound)
         update(cc, clamp(Double(start) + delta, range))
     }
@@ -281,7 +284,7 @@ struct EnvelopeView: View {
         // Note off: end of the hold phase
         var offLine = Path()
         offLine.move(to: CGPoint(x: layout.holdEnd.x, y: verticalPadding - guideOverhang))
-        offLine.addLine(to: CGPoint(x: layout.holdEnd.x, y: Self.graphHeight - verticalPadding + guideOverhang))
+        offLine.addLine(to: CGPoint(x: layout.holdEnd.x, y: EditorLayout.graphHeight - verticalPadding + guideOverhang))
         ctx.stroke(offLine, with: .color(.secondary.opacity(0.4)), style: dotted)
 
         let holdStart = layout.nodes[spec.holdAfter]

@@ -6,12 +6,12 @@ struct SectionDetailView: View {
     @ObservedObject var part: PartState
 
     /// Minimum content width; in narrower windows it scrolls horizontally instead of sliding under the sidebar.
-    private var minContentWidth: CGFloat { page == .tones ? 1060 : 0 }
+    private var minContentWidth: CGFloat { page == .tones ? 960 : 0 }
 
     var body: some View {
         GeometryReader { geo in
             ScrollView([.vertical, .horizontal]) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: EditorLayout.sectionSpacing) {
                     switch page {
                     case .tones:
                         TonesPageView(part: part)
@@ -24,7 +24,7 @@ struct SectionDetailView: View {
                         ControllerPageView(part: part)
                     }
                 }
-                .padding(16)
+                .padding(EditorLayout.pagePadding)
                 .frame(width: max(geo.size.width, minContentWidth), alignment: .leading)
             }
         }
@@ -48,7 +48,7 @@ struct TonesPageView: View {
             AmpView(part: part)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: EditorLayout.sectionSpacing) {
             SideTitledBox("LFO 1") {
                 LFOView(part: part, lfo: .lfo1)
             }

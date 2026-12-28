@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Filter (TVF) in one box, three columns:
-/// 1. Cutoff and Resonance (large knobs) with Filter Mode below; level with the envelope knobs Env Depth,
-///    level with TKF the Key Follow (KF) as a dropdown
-/// 2. Envelope (graph, eight small knobs) and Time Key Follow (TKF)
+/// 1. Cutoff and Resonance (large knobs); below, level with the envelope knobs, a row with Filter type (dropdown),
+///    Env Depth (knob) and Key Follow (KF, dropdown)
+/// 2. Envelope (graph, eight small knobs and the Time Key Follow (TKF) knob)
 /// 3. LFO selection (1 / 2) and LFO Depth
 struct FilterView: View {
     @ObservedObject var part: PartState
@@ -11,23 +11,30 @@ struct FilterView: View {
     var body: some View {
         ToneSectionLayout(envelope: .filter, timeKeyFollow: JD08CC.Filter.timeKeyFollow, part: part) {
             VStack(spacing: 0) {
-                VStack(spacing: 6) {
-                    HStack(alignment: .top, spacing: 28) {
-                        RotaryKnob(cc: JD08CC.Filter.cutoff, title: "Cutoff", part: part)
-                        RotaryKnob(cc: JD08CC.Filter.resonance, title: "Resonance", part: part)
-                    }
-                    ParameterSegmented(cc: JD08CC.Filter.mode, title: "", part: part, shortLabel: Self.insideParentheses)
+                // Cutoff and Resonance, centered in the section
+                HStack(alignment: .top, spacing: 28) {
+                    RotaryKnob(cc: JD08CC.Filter.cutoff, title: "Cutoff", part: part)
+                    RotaryKnob(cc: JD08CC.Filter.resonance, title: "Resonance", part: part)
                 }
-                .frame(height: ToneLayout.upperBlockHeight, alignment: .top)
-                RotaryKnob(cc: JD08CC.Filter.envDepth, title: "Env Depth", part: part, size: ToneLayout.smallKnob)
-                // KF is level with TKF (same spacing as in the wavegenerator)
-                ParameterMenu(cc: JD08CC.Filter.keyFollow, title: "KF", part: part, width: 100, inline: true)
-                    .padding(.top, 22)
+                .frame(maxWidth: .infinity)
+                .frame(height: EditorLayout.upperBlockHeight, alignment: .top)
+                // Filter type (dropdown), Env Depth and Key Follow (KF) in one row, centered in the section
+                HStack(alignment: .top, spacing: 16) {
+                    ParameterMenu(cc: JD08CC.Filter.mode, title: "Filtertype", part: part, width: 72, shortLabel: Self.insideParentheses)
+                    RotaryKnob(cc: JD08CC.Filter.envDepth, title: "Env Depth", part: part, size: EditorLayout.smallKnob)
+                        .frame(width: EditorLayout.knobCell + 4)
+                    keyFollowMenu
+                }
+                .frame(maxWidth: .infinity)
                 Spacer(minLength: 0)
             }
         } last: {
             LFOSelectColumn(selectCC: JD08CC.Filter.lfoSelect, depthCC: JD08CC.Filter.lfoDepth, part: part)
         }
+    }
+
+    private var keyFollowMenu: some View {
+        ParameterMenu(cc: JD08CC.Filter.keyFollow, title: "KF", part: part, width: 84)
     }
 
     /// "Lowpass (LPF)" -> "LPF"

@@ -7,37 +7,29 @@ struct LFOView: View {
     let lfo: JD08CC.LFO
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 16) {
-                    RotaryKnob(cc: lfo.rate, title: "Rate", part: part, size: ToneLayout.smallKnob)
-                    RotaryKnob(cc: lfo.delay, title: "Delay", part: part, size: ToneLayout.smallKnob)
-                    RotaryKnob(cc: lfo.fade, title: "Fade", part: part, size: ToneLayout.smallKnob)
+        HStack(alignment: .top, spacing: EditorLayout.knobGap) {
+            VStack(alignment: .leading, spacing: EditorLayout.blockGap) {
+                HStack(alignment: .top, spacing: EditorLayout.knobGap) {
+                    RotaryKnob(cc: lfo.rate, title: "Rate", part: part, size: EditorLayout.smallKnob)
+                    RotaryKnob(cc: lfo.delay, title: "Delay", part: part, size: EditorLayout.smallKnob)
+                    RotaryKnob(cc: lfo.fade, title: "Fade", part: part, size: EditorLayout.smallKnob)
                 }
                 CompactSwitch(cc: lfo.keyTrigger, part: part, title: "Key Trigger")
                     .padding(.leading, 8)
+                    .padding(.top, 8)
             }
             Divider()
+                .padding(.horizontal, 10)
             HStack(alignment: .top, spacing: 20) {
                 LFOWaveformPicker(cc: lfo.waveform, title: "Waveform", part: part)
                 LFOOffsetPicker(cc: lfo.offset, title: "Offset", part: part)
             }
         }
-        .padding(8)
+        .padding(EditorLayout.boxPadding)
+        .padding(.leading, 20)
+        .padding(.bottom, 8)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Round selection dot: blue with a white center when selected, otherwise filled light gray.
-struct RadioDot: View {
-    let selected: Bool
-
-    var body: some View {
-        Circle()
-            .fill(selected ? Color.accentColor : Color.secondary.opacity(0.25))
-            .frame(width: 14, height: 14)
-            .overlay(Circle().fill(Color.white).frame(width: 5, height: 5).opacity(selected ? 1 : 0))
     }
 }
 
@@ -54,6 +46,7 @@ struct LFOWaveformPicker: View {
             let selection = OptionBinding.make(cc: cc, part: part, model: model)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
+                    .font(EditorLayout.knobLabelFont)
                     .lineLimit(1)
                     .fixedSize()
                 ForEach(Array(parameter.options.enumerated()), id: \.element.value) { index, option in
@@ -65,7 +58,7 @@ struct LFOWaveformPicker: View {
                             RadioDot(selected: selected)
                             WaveformIcon(kind: option.label, fallbackIndex: index)
                                 .foregroundStyle(Color.primary)
-                                .frame(width: 21, height: 14)
+                                .frame(width: 18, height: 12)
                         }
                         .contentShape(Rectangle())
                     }
@@ -92,6 +85,7 @@ struct LFOOffsetPicker: View {
             let selection = OptionBinding.make(cc: cc, part: part, model: model)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
+                    .font(EditorLayout.knobLabelFont)
                     .lineLimit(1)
                     .fixedSize()
                 ForEach(Array(parameter.options.reversed()), id: \.value) { option in
