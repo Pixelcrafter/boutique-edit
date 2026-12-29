@@ -11,10 +11,10 @@ struct BoutiqueEditApp: App {
         Window("Boutique Edit", id: MainWindow.id) {
             ContentView()
                 .environmentObject(model)
-                .frame(minWidth: 1360, minHeight: 640)
+                .frame(minWidth: 1280, minHeight: 640)
         }
         .windowStyle(.hiddenTitleBar)
-        // The window may grow freely above the minimum size (min. 1360 x 640), also in full screen mode.
+        // The window may grow freely above the minimum size (min. 1280 x 640), also in full screen mode.
         .windowResizability(.contentMinSize)
         .commands {
             // Single-window app without tabs: no New Tab, no toolbar and sidebar entries.

@@ -61,8 +61,9 @@ struct TonePanel: View {
             SoundDisplay(part: part)
 
             HStack(alignment: .center, spacing: 12) {
-                // Level (volume of all tones of the part)
-                RotaryKnob(cc: JD08CC.Part.toneLevel, title: "Level", part: part, size: EditorLayout.headerKnob)
+                // Level (volume of all tones of the part), large knob with some room on both sides
+                RotaryKnob(cc: JD08CC.Part.toneLevel, title: "Level", part: part)
+                    .padding(.horizontal, 10)
 
                 HStack(alignment: .top, spacing: 6) {
                     // Edit tone (A-D) with the layer checkbox below
@@ -120,7 +121,7 @@ struct TonePanel: View {
                 Divider().frame(height: 64)
                 HStack(alignment: .center, spacing: 12) {
                     switchGrid([(JD08CC.Part.portamento, "Portamento"), (JD08CC.Part.portamentoMode, "Legato")])
-                    RotaryKnob(cc: JD08CC.Part.portamentoTime, title: "Time", part: part, size: EditorLayout.headerKnob)
+                    RotaryKnob(cc: JD08CC.Part.portamentoTime, title: "Time", part: part, size: EditorLayout.smallKnob)
                 }
                 Divider().frame(height: 64)
 
@@ -130,6 +131,8 @@ struct TonePanel: View {
                     pageButton(.controller, title: "Controller")
                 }
             }
+            // All labels in the header use the same smaller font as the knob labels.
+            .font(EditorLayout.knobLabelFont)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, EditorLayout.pagePadding)

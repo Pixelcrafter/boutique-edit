@@ -8,8 +8,6 @@ enum EditorLayout {
     static let smallKnob: CGFloat = 44
     /// Diameter of the large knobs (default size of `RotaryKnob`).
     static let largeKnob: CGFloat = 60
-    /// Diameter of the knobs in the header of the editor (tone panel).
-    static let headerKnob: CGFloat = 56
     static let knobLabelFont: Font = .callout
     static let knobValueFont: Font = .callout.monospacedDigit()
     /// Width of one knob cell below the envelope graph.
