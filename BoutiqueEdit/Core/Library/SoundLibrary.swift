@@ -1,25 +1,16 @@
 // SoundLibrary.swift
-// Local sound library: banks of 8 x 8 slots, stored as one JSON file per bank in Application Support.
-// The format carries a version and a device tag so that other Boutique devices can be added later.
+// Local sound library: banks of 8 x 8 slots, stored as one JSON file per bank in Application Support. Every device
+// module has its own library (own folder); the tag catalog is shared by all modules (`TagCatalog`).
 
 import Foundation
 import Combine
-
-/// Parameter values of a sound. CC numbers are stored as strings because JSON object keys are strings.
-struct SoundData: Codable, Equatable {
-    /// One value set per tone (A-D).
-    var toneValues: [[String: Int]]
-    /// Part-level values (controller and effects), without performance controls such as pedals or mod wheel.
-    var partValues: [String: Int]
-    var layerMask: Int
-    var activeTone: Int
-}
 
 struct Sound: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String
     var tags: [String] = []
-    var data: SoundData
+    /// Parameter values; only the module of the device knows their structure.
+    var data: JSONValue
 }
 
 /// A bank with 8 x 8 slots; a slot is either empty (nil) or holds a sound.
@@ -27,14 +18,16 @@ struct SoundBank: Codable, Identifiable, Equatable {
     static let columns = 8
     static let capacity = 64
 
-    var formatVersion = 1
-    var device = "JD-08"
+    var formatVersion = 2
+    /// The device module the bank belongs to.
+    var moduleID: String
     var id = UUID()
     var name: String
     var order: Int
     var slots: [Sound?]
 
-    init(name: String, order: Int) {
+    init(moduleID: String, name: String, order: Int) {
+        self.moduleID = moduleID
         self.name = name
         self.order = order
         self.slots = Array(repeating: nil, count: SoundBank.capacity)
@@ -53,7 +46,7 @@ struct LoadedSound: Equatable {
     var bankID: UUID
     var index: Int
     var name: String
-    var data: SoundData
+    var data: JSONValue
 }
 
 struct SoundHit: Identifiable {
@@ -64,25 +57,79 @@ struct SoundHit: Identifiable {
     var id: String { "\(bankID.uuidString)-\(index)" }
 }
 
-final class SoundLibrary: ObservableObject {
-    @Published private(set) var banks: [SoundBank] = []
-    /// Catalog of all tags ever assigned, sorted alphabetically. Tags stay in the catalog when no sound uses them anymore.
-    @Published private(set) var tagCatalog: [String] = []
+/// Catalog of all tags ever assigned, shared by the libraries of all modules, sorted alphabetically.
+/// Tags stay in the catalog when no sound uses them anymore.
+final class TagCatalog: ObservableObject {
+    @Published private(set) var tags: [String] = []
     @Published var lastError: String?
 
-    private let directory: URL
+    private let url: URL
 
     init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        directory = support.appendingPathComponent("BoutiqueEdit", isDirectory: true)
+        let directory = support.appendingPathComponent("BoutiqueEdit", isDirectory: true)
             .appendingPathComponent("Library", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        url = directory.appendingPathComponent("tags.json")
+        guard let data = try? Data(contentsOf: url) else { return }
+        do {
+            tags = try JSONDecoder().decode([String].self, from: data)
+        } catch {
+            lastError = "Could not read tags.json: \(error.localizedDescription)"
+        }
+    }
+
+    /// Adds tags to the catalog (case-insensitive, no duplicates).
+    func register(_ newTags: [String]) {
+        var known = Set(tags.map { $0.lowercased() })
+        var added = false
+        for tag in newTags {
+            let trimmed = tag.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty && known.insert(trimmed.lowercased()).inserted {
+                tags.append(trimmed)
+                added = true
+            }
+        }
+        guard added else { return }
+        tags.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted]
+        do {
+            try encoder.encode(tags).write(to: url, options: .atomic)
+        } catch {
+            lastError = "Could not save the tag catalog: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// The sounds of one device module.
+final class SoundLibrary: ObservableObject {
+    @Published private(set) var banks: [SoundBank] = []
+    @Published var lastError: String?
+
+    let moduleID: String
+    private let tags: TagCatalog
+    private let directory: URL
+    private var cancellable: AnyCancellable?
+
+    /// All tags known to the app (shared by all modules).
+    var tagCatalog: [String] { tags.tags }
+
+    init(moduleID: String, tags: TagCatalog) {
+        self.moduleID = moduleID
+        self.tags = tags
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        directory = support.appendingPathComponent("BoutiqueEdit", isDirectory: true)
+            .appendingPathComponent("Library", isDirectory: true)
+            .appendingPathComponent(moduleID, isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // Tag changes (also from other modules) redraw the views of this library.
+        cancellable = tags.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         load()
         if banks.isEmpty {
             addBank(named: "Bank 1")
         }
-        loadTagCatalog()
-        // Tags of existing sounds always belong to the catalog (also for libraries saved before the catalog existed).
+        // Tags of existing sounds always belong to the catalog.
         registerTags(banks.flatMap { $0.slots.compactMap { $0 }.flatMap(\.tags) })
     }
 
@@ -133,7 +180,7 @@ final class SoundLibrary: ObservableObject {
     @discardableResult
     func addBank(named name: String) -> UUID {
         let order = (banks.map { $0.order }.max() ?? -1) + 1
-        let bank = SoundBank(name: name, order: order)
+        let bank = SoundBank(moduleID: moduleID, name: name, order: order)
         banks.append(bank)
         persist(bank)
         return bank.id
@@ -159,20 +206,8 @@ final class SoundLibrary: ObservableObject {
         if let sound { registerTags(sound.tags) }
     }
 
-    /// Adds tags to the catalog (case-insensitive, no duplicates).
-    func registerTags(_ tags: [String]) {
-        var known = Set(tagCatalog.map { $0.lowercased() })
-        var added = false
-        for tag in tags {
-            let trimmed = tag.trimmingCharacters(in: .whitespaces)
-            if !trimmed.isEmpty && known.insert(trimmed.lowercased()).inserted {
-                tagCatalog.append(trimmed)
-                added = true
-            }
-        }
-        guard added else { return }
-        tagCatalog.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        persistTagCatalog()
+    func registerTags(_ newTags: [String]) {
+        tags.register(newTags)
     }
 
     /// Swaps two slots of a bank (moves a sound to an empty slot, or exchanges two sounds).
@@ -201,27 +236,6 @@ final class SoundLibrary: ObservableObject {
             try data.write(to: fileURL(for: bank), options: .atomic)
         } catch {
             lastError = "Could not save the library: \(error.localizedDescription)"
-        }
-    }
-
-    private var tagCatalogURL: URL { directory.appendingPathComponent("tags.json") }
-
-    private func loadTagCatalog() {
-        guard let data = try? Data(contentsOf: tagCatalogURL) else { return }
-        do {
-            tagCatalog = try JSONDecoder().decode([String].self, from: data)
-        } catch {
-            lastError = "Could not read tags.json: \(error.localizedDescription)"
-        }
-    }
-
-    private func persistTagCatalog() {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted]
-        do {
-            try encoder.encode(tagCatalog).write(to: tagCatalogURL, options: .atomic)
-        } catch {
-            lastError = "Could not save the tag catalog: \(error.localizedDescription)"
         }
     }
 

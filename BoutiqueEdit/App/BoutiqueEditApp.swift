@@ -4,7 +4,10 @@ import AppKit
 @main
 struct BoutiqueEditApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel()
+    @StateObject private var model = AppModel { midi, tags in
+        // The built-in device modules
+        [JD08Module(midi: midi, tags: tags)]
+    }
 
     var body: some Scene {
         // Single main window (not a WindowGroup): after closing it, the entry in the Window menu brings it back.

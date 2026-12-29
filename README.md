@@ -21,14 +21,14 @@ Minimum system: macOS 26. Swift language version 5.
 
 ## Sound library
 
-Sounds are stored locally in `~/Library/Application Support/BoutiqueEdit/Library/` (one JSON file per bank, 8 x 8 slots,
+Sounds are stored locally in `~/Library/Application Support/BoutiqueEdit/Library/<module>/` (e.g. `jd08`; one JSON file per bank, 8 x 8 slots,
 any number of banks). A sound holds all four tones, the layer mask, the active tone and the part-level values
 (controller and effects); pedals, mod wheel and expression are not part of it. The sound display in the header shows
 the sound loaded last (EDIT = changed since), the arrows step through the library and a click on the name opens the
 library dialog. There you search by name and tag, pick a slot in the 8 x 8 grid and save (name and tags are edited in the
 side panel), load, delete or drag sounds to other slots. Loading a sound sends all of its values to the JD-08.
 
-Tags are collected in a catalog (`tags.json` next to the bank files) that offers them as suggestions while typing.
+Tags are collected in a catalog shared by all devices (`tags.json` in the `Library` folder) that offers them as suggestions while typing.
 A tag stays in the catalog when no sound uses it anymore.
 
 ## Structure
@@ -37,13 +37,13 @@ A tag stays in the catalog when no sound uses it anymore.
 BoutiqueEdit.xcodeproj
 BoutiqueEdit/
   App/                           App entry point, main window, sidebar
-  Core/                          Shared by all devices (see Docs/ARCHITECTURE.md)
+  Core/                          Shared by all devices (see Docs/ARCHITECTURE.md): AppModel, SynthModule protocol, MIDI, library, controls, displays
     MIDI/MIDIManager.swift       CoreMIDI: endpoints, sending CC/pitch bend, incoming messages
     Library/                     Sound library (banks of 8 x 8 slots, tag catalog, JSON storage), library dialog, tag views
     Controls/                    Knob, menus, switches, envelope view, boxes, layout constants
     Display/                     Sound display, MIDI monitor, connection panel
   Modules/JD08/                  Everything specific to the Roland JD-08
-    Model/                       AppModel (state per part, copy/send), CC table, CC constants, navigation pages
+    Model/                       JD08Module and PartState (state per part, copy/send), CC table, CC constants, navigation pages
     Views/                       Editor pages: wavegenerator, filter, amplifier, LFOs, effects, controller, tone panel
 Docs/
   ARCHITECTURE.md                Module structure, open seams, plan for further devices

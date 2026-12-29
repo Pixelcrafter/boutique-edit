@@ -8,7 +8,7 @@ import SwiftUI
 /// as soon as at least one level of the group is above 0.
 struct FXView: View {
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
 
     /// Last used levels while a group is switched off.
     @State private var saved: [UInt8: Int] = [:]

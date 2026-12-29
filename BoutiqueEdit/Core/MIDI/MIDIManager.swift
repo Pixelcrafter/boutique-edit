@@ -7,12 +7,11 @@ struct MIDIEndpointInfo: Identifiable, Hashable {
 }
 
 /// Wraps CoreMIDI: lists endpoints, sends CC, reports incoming CC.
-/// The JD-08 only knows control change (no SysEx, no NRPN).
 final class MIDIManager: ObservableObject {
     @Published private(set) var sources: [MIDIEndpointInfo] = []
     @Published private(set) var destinations: [MIDIEndpointInfo] = []
     @Published private(set) var status: String = "No MIDI device found"
-    /// true if an output with "JD-08" in its name was found.
+    /// true if an output with the device name (see `configure(portName:)`) in its name was found.
     @Published private(set) var deviceFound: Bool = false
 
     @Published var selectedSourceID: MIDIEndpointRef? {
@@ -25,6 +24,9 @@ final class MIDIManager: ObservableObject {
 
     /// (MIDI channel 1...16, pitch bend 14-bit 0...16383). Called on a CoreMIDI thread.
     var onPitchBend: ((Int, Int) -> Void)?
+
+    /// Part of the port names by which the device is recognized (set by the active module).
+    private var devicePortName = ""
 
     private var client = MIDIClientRef()
     private var inputPort = MIDIPortRef()
@@ -40,6 +42,16 @@ final class MIDIManager: ObservableObject {
         }
         MIDIOutputPortCreate(client, "BoutiqueEdit Out" as CFString, &outputPort)
         refreshEndpoints()
+    }
+
+    /// Sets the device to look for and checks the endpoints again.
+    func configure(portName: String) {
+        devicePortName = portName
+        refreshEndpoints()
+    }
+
+    private func isDevice(_ name: String) -> Bool {
+        !devicePortName.isEmpty && name.contains(devicePortName)
     }
 
     // MARK: - Endpoints
@@ -58,23 +70,24 @@ final class MIDIManager: ObservableObject {
         sources = newSources
         destinations = newDestinations
 
-        // Check the selection, otherwise select the JD-08 automatically.
+        // Check the selection, otherwise select the device automatically.
         if let id = selectedSourceID, !newSources.contains(where: { $0.id == id }) {
             selectedSourceID = nil
         }
         if selectedSourceID == nil {
-            selectedSourceID = newSources.first(where: { $0.name.contains("JD-08") })?.id
+            selectedSourceID = newSources.first(where: { isDevice($0.name) })?.id
         }
         if let id = selectedDestinationID, !newDestinations.contains(where: { $0.id == id }) {
             selectedDestinationID = nil
         }
         if selectedDestinationID == nil {
-            selectedDestinationID = newDestinations.first(where: { $0.name.contains("JD-08") })?.id
+            selectedDestinationID = newDestinations.first(where: { isDevice($0.name) })?.id
         }
 
-        let hasJD08 = newDestinations.contains(where: { $0.name.contains("JD-08") })
-        deviceFound = hasJD08
-        status = hasJD08 ? "JD-08 connected" : "JD-08 not found – please select endpoints manually"
+        let hasDevice = newDestinations.contains(where: { isDevice($0.name) })
+        deviceFound = hasDevice
+        let deviceName = devicePortName.isEmpty ? "Device" : devicePortName
+        status = hasDevice ? "\(deviceName) connected" : "\(deviceName) not found – please select endpoints manually"
     }
 
     private func connectSource() {

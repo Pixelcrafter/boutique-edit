@@ -3,7 +3,7 @@ import SwiftUI
 /// Header area: sound display, Level, tone selector (CC 112) with layer switches (CC 111), copy tone,
 /// Solo/Legato/Unison, Portamento and the Effects/Controller buttons of the selected part.
 struct TonePanel: View {
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
     @ObservedObject var part: PartState
     /// Page of the main area; the Effects and Controller buttons switch it (off = Tones).
     @Binding var page: JD08Page
@@ -58,7 +58,7 @@ struct TonePanel: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             // Sound display (title bar with device and part, bank/slot/name, previous/next/send)
-            SoundDisplay(part: part)
+            SoundDisplay(module: model, store: part)
 
             HStack(alignment: .center, spacing: 12) {
                 // Level (volume of all tones of the part), large knob with some room on both sides

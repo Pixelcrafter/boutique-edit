@@ -5,7 +5,9 @@ import AppKit
 /// name and tags of the selected slot with save, load and delete. Sounds can be moved by dragging.
 struct SoundLibraryView: View {
     @EnvironmentObject var model: AppModel
-    @ObservedObject var part: PartState
+    /// The module whose sounds are loaded and saved.
+    let module: any SynthModule
+    @ObservedObject var part: ParameterStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var bankID: UUID?
@@ -32,7 +34,7 @@ struct SoundLibraryView: View {
     @State private var confirmDeleteBank = false
     @State private var renamingBank = false
 
-    private var library: SoundLibrary { model.library }
+    private var library: SoundLibrary { module.library }
 
     private var currentBank: SoundBank? {
         guard let id = bankID else { return nil }
@@ -567,7 +569,7 @@ struct SoundLibraryView: View {
 
     private func load() {
         guard let id = bankID, let index = selectedIndex, selectedSound != nil else { return }
-        model.loadSound(bankID: id, index: index, part: part)
+        module.loadSound(bankID: id, index: index)
         dismiss()
     }
 
@@ -584,7 +586,7 @@ struct SoundLibraryView: View {
     private func performSave() {
         guard let id = bankID, let index = selectedIndex else { return }
         addTags()
-        model.saveSound(name: saveName, tags: draftTags, bankID: id, index: index, part: part)
+        module.saveSound(name: saveName, tags: draftTags, bankID: id, index: index)
     }
 
     private func deleteSelected() {

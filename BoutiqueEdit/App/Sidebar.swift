@@ -3,7 +3,7 @@ import SwiftUI
 /// Sidebar of the main window: device list (connection settings are in the sound display).
 /// Built from buttons (instead of List selection) so that clicks reliably register.
 struct Sidebar: View {
-    @State private var selectedDevice = JD08Device.name
+    @EnvironmentObject var model: AppModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -15,12 +15,11 @@ struct Sidebar: View {
                         .padding(.horizontal, 12)
                         .padding(.top, 44)
                         .padding(.bottom, 4)
-                    // Only the JD-08 for now; further Boutique devices will be listed here.
-                    ForEach([JD08Device.name], id: \.self) { device in
+                    ForEach(model.modules.map { ($0.id, $0.name) }, id: \.0) { device in
                         Button {
-                            selectedDevice = device
+                            model.activeModuleID = device.0
                         } label: {
-                            Text(device)
+                            Text(device.1)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, 6)
                                 .padding(.horizontal, 10)
@@ -29,7 +28,7 @@ struct Sidebar: View {
                         .buttonStyle(.plain)
                         .background(
                             RoundedRectangle(cornerRadius: 6)
-                                .fill(selectedDevice == device ? Color.accentColor.opacity(0.25) : Color.clear)
+                                .fill(model.activeModuleID == device.0 ? Color.accentColor.opacity(0.25) : Color.clear)
                         )
                         .padding(.horizontal, 6)
                     }

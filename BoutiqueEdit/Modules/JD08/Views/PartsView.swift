@@ -3,7 +3,7 @@ import SwiftUI
 /// Part selection and MIDI channel per part: A and B each on their own row.
 /// The selection dot on the left (the selected part is edited), the channel stepper on the right.
 struct PartsView: View {
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
     @ObservedObject var partA: PartState
     @ObservedObject var partB: PartState
 

@@ -7,7 +7,10 @@ import SwiftUI
 ///   (previous / next sound, send to the device).
 struct SoundDisplay: View {
     @EnvironmentObject var model: AppModel
-    @ObservedObject var part: PartState
+    /// The module whose sound is shown (title, part selection, sound handling).
+    let module: any SynthModule
+    /// Holds the loaded sound and the send state (for example the active part).
+    @ObservedObject var store: ParameterStore
     @State private var showLibrary = false
     @State private var showParts = false
     @State private var showConnection = false
@@ -22,8 +25,8 @@ struct SoundDisplay: View {
 
     /// "BANK 1  1–2" for the loaded sound.
     private var infoLine: String {
-        guard let loaded = part.loaded else { return " " }
-        let bankName = model.library.bank(id: loaded.bankID)?.name ?? "-"
+        guard let loaded = store.loaded else { return " " }
+        let bankName = module.library.bank(id: loaded.bankID)?.name ?? "-"
         let slot = SoundBank.slotLabel(loaded.index).replacingOccurrences(of: "-", with: "–")
         return "\(bankName.uppercased())  \(slot)"
     }
@@ -37,7 +40,7 @@ struct SoundDisplay: View {
         .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius))
         .overlay(RoundedRectangle(cornerRadius: Self.cornerRadius).strokeBorder(Color.black.opacity(0.25), lineWidth: 1))
         .sheet(isPresented: $showLibrary) {
-            SoundLibraryView(part: part)
+            SoundLibraryView(module: module, part: store)
                 .environmentObject(model)
         }
     }
@@ -50,7 +53,7 @@ struct SoundDisplay: View {
                 showConnection = true
             } label: {
                 HStack(spacing: 6) {
-                    Text(JD08Device.shortName)
+                    Text(module.shortName)
                     Circle()
                         .fill(model.midi.deviceFound ? Color.green : Color.red)
                         .frame(width: 7, height: 7)
@@ -67,19 +70,23 @@ struct SoundDisplay: View {
                     .foregroundStyle(Color.primary)
             }
             Spacer()
-            Button {
-                showParts = true
-            } label: {
-                Text("Part \(model.selectedPart.rawValue)")
-                    .padding(.horizontal, 4)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Part and MIDI channel settings")
-            .popover(isPresented: $showParts, arrowEdge: .bottom) {
-                PartsView(partA: model.partA, partB: model.partB)
-                    .padding(8)
-                    .foregroundStyle(Color.primary)
+            if let partTitle = module.partTitle {
+                Button {
+                    showParts = true
+                } label: {
+                    Text(partTitle)
+                        .padding(.horizontal, 4)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Part and MIDI channel settings")
+                .popover(isPresented: $showParts, arrowEdge: .bottom) {
+                    if let settings = module.makePartSettings() {
+                        settings
+                            .padding(8)
+                            .foregroundStyle(Color.primary)
+                    }
+                }
             }
         }
         .font(.system(size: 11, weight: .semibold))
@@ -95,7 +102,7 @@ struct SoundDisplay: View {
         VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 1) {
                 infoRow
-                Text(part.loaded?.name ?? "Untitled")
+                Text(store.loaded?.name ?? "Untitled")
                     .font(.system(size: 17, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -128,7 +135,7 @@ struct SoundDisplay: View {
     /// sound was changed after loading.
     private var infoRow: some View {
         HStack(spacing: 6) {
-            if let activity = part.sending {
+            if let activity = store.sending {
                 sendingBar(activity)
             } else {
                 Text(infoLine)
@@ -136,7 +143,7 @@ struct SoundDisplay: View {
                     .truncationMode(.tail)
             }
             Spacer(minLength: 0)
-            if part.isModified {
+            if store.isModified {
                 Text("EDIT")
                     .padding(.horizontal, 4)
                     .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Self.inkColor.opacity(0.7), lineWidth: 1))
@@ -167,17 +174,17 @@ struct SoundDisplay: View {
     private var buttonRow: some View {
         HStack(spacing: 4) {
             symbolButton("arrowtriangle.backward.fill", help: "Previous sound") {
-                model.stepSound(-1, part: part)
+                module.stepSound(-1)
             }
             symbolButton("arrowtriangle.forward.fill", help: "Next sound") {
-                model.stepSound(1, part: part)
+                module.stepSound(1)
             }
             Spacer(minLength: 0)
             symbolButton("square.and.arrow.up.fill",
-                         help: "Send Wavegenerator, Filter, Amplifier and LFO 1/2 of all four tones plus Solo, Legato, Unison and Portamento to the JD-08") {
-                model.sendAllValues(part: part)
+                         help: module.sendDescription) {
+                module.sendAllValues()
             }
-            .disabled(part.sending != nil)
+            .disabled(store.sending != nil)
         }
     }
 

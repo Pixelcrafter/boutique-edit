@@ -66,7 +66,7 @@ struct ParameterGroup: Identifiable {
 struct ParameterRow: View {
     let parameter: ParameterDefinition
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
 
     /// Minimum height of all rows (equals the height of a switch) so that the spacing stays uniform.
     static let rowHeight: CGFloat = 24
@@ -220,7 +220,7 @@ struct ParameterRow: View {
 /// The slider uses the full resolution 0...16383 and springs back on release.
 struct PitchBendRow: View {
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
 
     private var binding: Binding<Double> {
         Binding(

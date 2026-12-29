@@ -7,7 +7,7 @@ import SwiftUI
 /// 3. LFO1 and LFO2 (small knobs side by side)
 struct WavegeneratorView: View {
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var model: JD08Module
 
     /// Uniform width of the waveform selection field.
     private let waveformFieldWidth: CGFloat = 150
