@@ -21,6 +21,8 @@ struct BoutiqueEditApp: App {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(replacing: .toolbar) {}
             CommandGroup(replacing: .sidebar) {}
+            // Edit menu: no Undo/Redo, the clipboard commands stay (needed for the text fields in the library dialog).
+            CommandGroup(replacing: .undoRedo) {}
             WindowCommands(model: model)
         }
 
@@ -63,10 +65,13 @@ struct WindowCommands: Commands {
     }
 }
 
-/// Removes what a single-window app does not need from the standard menus: window tabs.
+/// Removes what a single-window app does not need from the standard menus: window tabs, dictation and emoji items.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         // Removes "Show Tab Bar", "Show All Tabs", "Merge All Windows" etc. from the menus.
         NSWindow.allowsAutomaticWindowTabbing = false
+        // System-added Edit menu items that make no sense here.
+        UserDefaults.standard.set(true, forKey: "NSDisabledDictationMenuItem")
+        UserDefaults.standard.set(true, forKey: "NSDisabledCharacterPaletteMenuItem")
     }
 }
