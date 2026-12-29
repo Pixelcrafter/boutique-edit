@@ -4,10 +4,10 @@ import SwiftUI
 
 /// Selection from an option list: binding for menu, segmented control and radio buttons (`RadioDot`).
 enum OptionBinding {
-    static func make(cc: UInt8, part: PartState, model: AppModel) -> Binding<Int> {
+    static func make(cc: UInt8, part: ParameterStore) -> Binding<Int> {
         Binding(
             get: { part.nearestOptionValue(for: cc) },
-            set: { model.setValue($0, for: cc, part: part) }
+            set: { part.commit($0, for: cc) }
         )
     }
 }
@@ -16,18 +16,17 @@ enum OptionBinding {
 struct ParameterMenu: View {
     let cc: UInt8
     let title: String
-    @ObservedObject var part: PartState
+    @ObservedObject var part: ParameterStore
     var width: CGFloat = 190
     /// Optional: shorter labels for the entries.
     var shortLabel: ((String) -> String)? = nil
-    @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if let parameter = JD08ParameterMap.byCC[cc] {
+        if let parameter = part.definition(for: cc) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(EditorLayout.knobLabelFont)
-                Picker("", selection: OptionBinding.make(cc: cc, part: part, model: model)) {
+                Picker("", selection: OptionBinding.make(cc: cc, part: part)) {
                     ForEach(parameter.options, id: \.value) { option in
                         Text(shortLabel?(option.label) ?? option.label).tag(option.value)
                     }
@@ -57,18 +56,17 @@ struct RadioDot: View {
 struct ParameterSegmented: View {
     let cc: UInt8
     let title: String
-    @ObservedObject var part: PartState
+    @ObservedObject var part: ParameterStore
     /// Optional: shorter labels for the segments.
     var shortLabel: ((String) -> String)? = nil
     /// Alignment of the title above the control.
     var titleAlignment: HorizontalAlignment = .leading
-    @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if let parameter = JD08ParameterMap.byCC[cc] {
+        if let parameter = part.definition(for: cc) {
             VStack(alignment: titleAlignment, spacing: 4) {
                 if !title.isEmpty { Text(title).font(EditorLayout.knobLabelFont) }
-                Picker("", selection: OptionBinding.make(cc: cc, part: part, model: model)) {
+                Picker("", selection: OptionBinding.make(cc: cc, part: part)) {
                     ForEach(parameter.options, id: \.value) { option in
                         Text(shortLabel?(option.label) ?? option.label).tag(option.value)
                     }
@@ -86,20 +84,19 @@ struct ParameterSegmented: View {
 /// Label directly to the left of a switch, without a separate value display.
 struct CompactSwitch: View {
     let cc: UInt8
-    @ObservedObject var part: PartState
+    @ObservedObject var part: ParameterStore
     /// Optional: custom label instead of the parameter name.
     var title: String? = nil
-    @EnvironmentObject var model: AppModel
 
     var body: some View {
-        if let parameter = JD08ParameterMap.byCC[cc] {
+        if let parameter = part.definition(for: cc) {
             HStack(spacing: 8) {
                 Text(title ?? parameter.label)
                     .font(EditorLayout.knobLabelFont)
                     .help("CC \(cc)")
                 Toggle("", isOn: Binding(
                     get: { part.value(for: cc) >= 64 },
-                    set: { model.setValue($0 ? 127 : 0, for: cc, part: part) }
+                    set: { part.commit($0 ? 127 : 0, for: cc) }
                 ))
                 .toggleStyle(.switch)
                 .controlSize(.mini)
@@ -114,13 +111,12 @@ struct CompactSwitch: View {
 /// Selection (segmented or menu) without a label and without a separate value display.
 struct CompactOptions: View {
     let cc: UInt8
-    @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @ObservedObject var part: ParameterStore
 
     var body: some View {
-        if let parameter = JD08ParameterMap.byCC[cc] {
+        if let parameter = part.definition(for: cc) {
             let dependencyOff = part.isDependencyOff(parameter)
-            Picker("", selection: OptionBinding.make(cc: cc, part: part, model: model)) {
+            Picker("", selection: OptionBinding.make(cc: cc, part: part)) {
                 ForEach(parameter.options, id: \.value) { option in
                     Text(option.label).tag(option.value)
                 }

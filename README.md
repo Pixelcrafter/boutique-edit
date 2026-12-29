@@ -36,16 +36,17 @@ A tag stays in the catalog when no sound uses it anymore.
 ```
 BoutiqueEdit.xcodeproj
 BoutiqueEdit/
-  BoutiqueEditApp.swift          App entry point, window size
-  MIDI/MIDIManager.swift         CoreMIDI: endpoints, sending CC/pitch bend, incoming messages
-  Model/AppModel.swift           State per part (values per tone), copy/send, MIDI monitor
-  Model/JD08ParameterMap.swift   CC table (generated from the Roland chart)
-  Model/JD08CC.swift             Named CC numbers for the views
-  Model/SoundLibrary.swift       Sound library: banks of 8 x 8 slots, tag catalog, JSON storage
-  Model/AppModel+Library.swift   Load, save, delete and move sounds
-  Model/JD08UI.swift             Navigation pages, note names
-  Views/                         User interface (see below)
+  App/                           App entry point, main window, sidebar
+  Core/                          Shared by all devices (see Docs/ARCHITECTURE.md)
+    MIDI/MIDIManager.swift       CoreMIDI: endpoints, sending CC/pitch bend, incoming messages
+    Library/                     Sound library (banks of 8 x 8 slots, tag catalog, JSON storage), library dialog, tag views
+    Controls/                    Knob, menus, switches, envelope view, boxes, layout constants
+    Display/                     Sound display, MIDI monitor, connection panel
+  Modules/JD08/                  Everything specific to the Roland JD-08
+    Model/                       AppModel (state per part, copy/send), CC table, CC constants, navigation pages
+    Views/                       Editor pages: wavegenerator, filter, amplifier, LFOs, effects, controller, tone panel
 Docs/
+  ARCHITECTURE.md                Module structure, open seams, plan for further devices
   JD08_CC_Mapping.md             Human-readable CC table
   jd08_cc_map.json               Machine-readable CC table
 ```

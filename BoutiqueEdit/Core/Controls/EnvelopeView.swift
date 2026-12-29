@@ -32,63 +32,6 @@ struct EnvelopeSpec {
     }
 }
 
-extension EnvelopeSpec {
-    /// Wavegenerator (pitch): note on at L0, T1 to L1, T2 back to the base pitch, hold phase, note off, T3 to L2.
-    static let wavegenerator = EnvelopeSpec(
-        nodes: [
-            Node(time: nil, level: JD08CC.Wavegenerator.envL0),
-            Node(time: JD08CC.Wavegenerator.envT1, level: JD08CC.Wavegenerator.envL1),
-            Node(time: JD08CC.Wavegenerator.envT2, level: nil),
-            Node(time: JD08CC.Wavegenerator.envT3, level: JD08CC.Wavegenerator.envL2)
-        ],
-        holdAfter: 2,
-        baseLevelCC: JD08CC.Wavegenerator.envL0,
-        knobs: [
-            Knob(cc: JD08CC.Wavegenerator.envL0, title: "L0"), Knob(cc: JD08CC.Wavegenerator.envT1, title: "T1"),
-            Knob(cc: JD08CC.Wavegenerator.envL1, title: "L1"), Knob(cc: JD08CC.Wavegenerator.envT2, title: "T2"),
-            Knob(cc: JD08CC.Wavegenerator.envT3, title: "T3"), Knob(cc: JD08CC.Wavegenerator.envL2, title: "L2")
-        ]
-    )
-
-    /// Filter (TVF): start at level 0, T1 to L1, T2 to L2, T3 to the sustain level, hold phase, note off, T4 to L4.
-    static let filter = EnvelopeSpec(
-        nodes: [
-            Node(time: nil, level: nil),
-            Node(time: JD08CC.Filter.envT1, level: JD08CC.Filter.envL1),
-            Node(time: JD08CC.Filter.envT2, level: JD08CC.Filter.envL2),
-            Node(time: JD08CC.Filter.envT3, level: JD08CC.Filter.envSustain),
-            Node(time: JD08CC.Filter.envT4, level: JD08CC.Filter.envL4)
-        ],
-        holdAfter: 3,
-        baseLevelCC: JD08CC.Filter.envL1,
-        knobs: [
-            Knob(cc: JD08CC.Filter.envT1, title: "T1"), Knob(cc: JD08CC.Filter.envL1, title: "L1"),
-            Knob(cc: JD08CC.Filter.envT2, title: "T2"), Knob(cc: JD08CC.Filter.envL2, title: "L2"),
-            Knob(cc: JD08CC.Filter.envT3, title: "T3"), Knob(cc: JD08CC.Filter.envSustain, title: "S"),
-            Knob(cc: JD08CC.Filter.envT4, title: "T4"), Knob(cc: JD08CC.Filter.envL4, title: "L4")
-        ]
-    )
-
-    /// Amplifier (TVA): like the filter, but T4 ends at level 0 (there is no separate end level).
-    static let amp = EnvelopeSpec(
-        nodes: [
-            Node(time: nil, level: nil),
-            Node(time: JD08CC.Amp.envT1, level: JD08CC.Amp.envL1),
-            Node(time: JD08CC.Amp.envT2, level: JD08CC.Amp.envL2),
-            Node(time: JD08CC.Amp.envT3, level: JD08CC.Amp.envSustain),
-            Node(time: JD08CC.Amp.envT4, level: nil)
-        ],
-        holdAfter: 3,
-        baseLevelCC: JD08CC.Amp.envL1,
-        knobs: [
-            Knob(cc: JD08CC.Amp.envT1, title: "T1"), Knob(cc: JD08CC.Amp.envL1, title: "L1"),
-            Knob(cc: JD08CC.Amp.envT2, title: "T2"), Knob(cc: JD08CC.Amp.envL2, title: "L2"),
-            Knob(cc: JD08CC.Amp.envT3, title: "T3"), Knob(cc: JD08CC.Amp.envSustain, title: "S"),
-            Knob(cc: JD08CC.Amp.envT4, title: "T4")
-        ]
-    )
-}
-
 /// Interactive envelope with handles in the graph and knobs below it. Shape and parameters come from
 /// an `EnvelopeSpec`, so wavegenerator, filter and amplifier share this one view.
 ///
@@ -98,8 +41,7 @@ struct EnvelopeView: View {
     let spec: EnvelopeSpec
     /// Time Key Follow: a knob at the end of the knob row.
     let timeKeyFollowCC: UInt8
-    @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @ObservedObject var part: ParameterStore
 
     private let marginLeft: CGFloat = 16
     private let marginRight: CGFloat = 30
@@ -126,22 +68,22 @@ struct EnvelopeView: View {
         return max((width - marginLeft - marginRight - holdLength) / totalUnits, 0.2)
     }
 
-    private static func range(for cc: UInt8) -> ClosedRange<Double> {
-        guard let parameter = JD08ParameterMap.byCC[cc] else { return 0...127 }
+    private func valueRange(for cc: UInt8) -> ClosedRange<Double> {
+        guard let parameter = part.definition(for: cc) else { return 0...127 }
         if let lo = parameter.scaleMin, let hi = parameter.scaleMax { return Double(lo)...Double(hi) }
         return Double(parameter.minValue)...Double(parameter.maxValue)
     }
 
     private func yPosition(_ value: Int, cc: UInt8) -> CGFloat {
         let usable = EditorLayout.graphHeight - 2 * verticalPadding
-        let range = Self.range(for: cc)
+        let range = valueRange(for: cc)
         let fraction = (Double(value) - range.lowerBound) / (range.upperBound - range.lowerBound)
         return verticalPadding + usable * (1 - CGFloat(fraction))
     }
 
     /// Display value (e.g. 0..100 or -50..+50) for a CC.
     private func display(_ cc: UInt8) -> Int {
-        guard let parameter = JD08ParameterMap.byCC[cc] else { return part.value(for: cc) }
+        guard let parameter = part.definition(for: cc) else { return part.value(for: cc) }
         return parameter.displayValue(forCC: part.value(for: cc))
     }
 
@@ -248,7 +190,7 @@ struct EnvelopeView: View {
     /// Dragging vertically changes a level (up = larger value).
     private func dragLevel(cc: UInt8, _ drag: DragGesture.Value) {
         let start = startValue(cc)
-        let range = Self.range(for: cc)
+        let range = valueRange(for: cc)
         let usable = Double(EditorLayout.graphHeight - 2 * verticalPadding)
         let delta = -Double(drag.translation.height) / usable * (range.upperBound - range.lowerBound)
         update(cc, clamp(Double(start) + delta, range))
@@ -258,14 +200,14 @@ struct EnvelopeView: View {
     private func dragTime(cc: UInt8, k: CGFloat, _ drag: DragGesture.Value) {
         let start = startValue(cc)
         let delta = Double(drag.translation.width / k)
-        update(cc, clamp(Double(start) + delta, Self.range(for: cc)))
+        update(cc, clamp(Double(start) + delta, valueRange(for: cc)))
     }
 
     /// Takes a display value, converts it to the CC value and sends only on change.
     private func update(_ cc: UInt8, _ shown: Int) {
-        let value = JD08ParameterMap.byCC[cc]?.ccValue(forDisplay: shown) ?? shown
+        let value = part.definition(for: cc)?.ccValue(forDisplay: shown) ?? shown
         guard value != part.value(for: cc) else { return }
-        model.setValue(value, for: cc, part: part)
+        part.commit(value, for: cc)
     }
 
     // MARK: - Drawing

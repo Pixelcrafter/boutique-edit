@@ -16,7 +16,7 @@ struct SendActivity: Equatable {
 
 /// Control state of a part: one value set per tone (A-D) (CC number -> 0...127), plus layer mask and MIDI channel.
 /// On the device, the sound CCs act on the active tone; `values` therefore always shows the value set of the active tone.
-final class PartState: ObservableObject {
+final class PartState: ParameterStore {
     @Published var toneValues: [[UInt8: Int]] = Array(repeating: [:], count: 4)
     /// Active (currently edited) tone: 0 = A ... 3 = D.
     @Published var activeTone: Int = 0
@@ -32,8 +32,21 @@ final class PartState: ObservableObject {
     /// Set while values are being sent to the device (nil: idle).
     @Published var sending: SendActivity?
 
+    /// Sends a changed value to the device (set by `AppModel`).
+    var sendHandler: ((UInt8, Int) -> Void)?
+
     init(channel: Int) {
         self.channel = channel
+        super.init()
+    }
+
+    override func definition(for cc: UInt8) -> ParameterDefinition? {
+        JD08ParameterMap.byCC[cc]
+    }
+
+    override func commit(_ value: Int, for cc: UInt8) {
+        setValue(value, for: cc)
+        sendHandler?(cc, value)
     }
 
     /// Values of the active tone.
@@ -44,7 +57,7 @@ final class PartState: ObservableObject {
 
     /// Controller and effect parameters act on the whole part (patch), all others on the active tone.
     static func isPartLevel(_ cc: UInt8) -> Bool {
-        let section = JD08ParameterMap.byCC[cc]?.section
+        let section = JD08ParameterMap.byCC[cc]?.jd08Section
         return section == .controller || section == .fx
     }
 
@@ -60,7 +73,7 @@ final class PartState: ObservableObject {
     static let toneSoundCCs: [UInt8] = {
         let sections: Set<JD08Section> = [.pitch, .filter, .amp, .lfo]
         return JD08ParameterMap.all
-            .filter { sections.contains($0.section) && $0.canReceive && !$0.isDisabled && !$0.isMomentary }
+            .filter { $0.jd08Section.map(sections.contains) ?? false && $0.canReceive && !$0.isDisabled && !$0.isMomentary }
             .map { $0.cc }
             .sorted()
     }()
@@ -114,21 +127,8 @@ final class PartState: ObservableObject {
         return loaded.data != soundData()
     }
 
-    /// The option whose value is closest to the current CC value (e.g. for received in-between values).
-    func nearestOptionValue(for cc: UInt8) -> Int {
-        let current = value(for: cc)
-        let options = JD08ParameterMap.byCC[cc]?.options ?? []
-        return options.min(by: { abs($0.value - current) < abs($1.value - current) })?.value ?? current
-    }
-
-    /// true if the parameter depends on a switch (e.g. Portamento Time) and that switch is off.
-    func isDependencyOff(_ parameter: JD08Parameter) -> Bool {
-        guard let required = parameter.requiresCC else { return false }
-        return value(for: required) < 64
-    }
-
     /// Bipolar parameters and note values start at 64 (center or C4), all others at 0.
-    func value(for cc: UInt8) -> Int {
+    override func value(for cc: UInt8) -> Int {
         value(for: cc, tone: activeTone)
     }
 
@@ -164,6 +164,12 @@ final class AppModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     init() {
+        for part in [partA, partB] {
+            part.sendHandler = { [weak self, weak part] cc, value in
+                guard let self = self, let part = part else { return }
+                self.midi.sendCC(channel: part.channel, cc: cc, value: value)
+            }
+        }
         midi.onControlChange = { [weak self] channel, cc, value in
             DispatchQueue.main.async {
                 self?.handleIncoming(channel: channel, cc: cc, value: value)
@@ -194,8 +200,7 @@ final class AppModel: ObservableObject {
 
     /// Sets a parameter value in the app state and sends it to the device.
     func setValue(_ value: Int, for cc: UInt8, part: PartState) {
-        part.setValue(value, for: cc)
-        midi.sendCC(channel: part.channel, cc: cc, value: value)
+        part.commit(value, for: cc)
     }
 
     /// Sends pitch bend as a 14-bit value (0...16383, 8192 = center).
@@ -282,7 +287,7 @@ final class AppModel: ObservableObject {
         guard (0...3).contains(target), target != part.activeTone else { return }
         let channel = part.channel
         let items: [(cc: UInt8, value: Int)] = JD08ParameterMap.all
-            .filter { $0.section != .controller && $0.section != .fx && $0.canReceive && $0.cc != JD08CC.Part.layer && $0.cc != JD08CC.Part.activeTone }
+            .filter { $0.jd08Section != .controller && $0.jd08Section != .fx && $0.canReceive && $0.cc != JD08CC.Part.layer && $0.cc != JD08CC.Part.activeTone }
             .map { ($0.cc, part.value(for: $0.cc)) }
             .sorted { $0.cc < $1.cc }
         // App state: the target tone takes over all values of the source tone and becomes the active tone.

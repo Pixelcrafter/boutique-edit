@@ -39,11 +39,10 @@ struct LFOWaveformPicker: View {
     let cc: UInt8
     let title: String
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
 
     var body: some View {
         if let parameter = JD08ParameterMap.byCC[cc] {
-            let selection = OptionBinding.make(cc: cc, part: part, model: model)
+            let selection = OptionBinding.make(cc: cc, part: part)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
                     .font(EditorLayout.knobLabelFont)
@@ -78,11 +77,10 @@ struct LFOOffsetPicker: View {
     let cc: UInt8
     let title: String
     @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
 
     var body: some View {
         if let parameter = JD08ParameterMap.byCC[cc] {
-            let selection = OptionBinding.make(cc: cc, part: part, model: model)
+            let selection = OptionBinding.make(cc: cc, part: part)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
                     .font(EditorLayout.knobLabelFont)

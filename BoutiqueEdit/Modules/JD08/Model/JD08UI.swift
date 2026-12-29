@@ -21,17 +21,3 @@ enum JD08Page {
         }
     }
 }
-
-extension JD08Parameter {
-    private static let noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-
-    /// Note name for a note value: 64 = C4, each +/-1 is one semitone.
-    static func noteName(for value: Int) -> String {
-        let semitones = value - 64
-        var index = semitones % 12
-        if index < 0 { index += 12 }
-        var octave = 4 + (semitones - index) / 12
-        if octave < -9 { octave = -9 }
-        return "\(noteNames[index])\(octave)"
-    }
-}

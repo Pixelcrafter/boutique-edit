@@ -16,7 +16,7 @@ struct ControllerPageView: View {
     /// Controller parameters in groups, in the order of their first appearance.
     private var groups: [ParameterGroup] {
         let parameters = JD08ParameterMap.all.filter {
-            $0.section == .controller && !Self.handledElsewhere.contains($0.cc)
+            $0.jd08Section == .controller && !Self.handledElsewhere.contains($0.cc)
         }
         var order: [String] = []
         for parameter in parameters where !order.contains(parameter.group) {
@@ -55,16 +55,16 @@ struct ControllerPageView: View {
 
 struct ParameterGroup: Identifiable {
     let name: String
-    let parameters: [JD08Parameter]
+    let parameters: [ParameterDefinition]
     var id: String { name }
-    var active: [JD08Parameter] { parameters.filter { !$0.isDisabled } }
-    var inactive: [JD08Parameter] { parameters.filter { $0.isDisabled } }
+    var active: [ParameterDefinition] { parameters.filter { !$0.isDisabled } }
+    var inactive: [ParameterDefinition] { parameters.filter { $0.isDisabled } }
 }
 
 /// One row of the controller page: label on the left, followed by a momentary button, switch,
 /// slider or selection, depending on the parameter type.
 struct ParameterRow: View {
-    let parameter: JD08Parameter
+    let parameter: ParameterDefinition
     @ObservedObject var part: PartState
     @EnvironmentObject var model: AppModel
 
@@ -191,7 +191,7 @@ struct ParameterRow: View {
     }
 
     private var optionPicker: some View {
-        Picker("", selection: OptionBinding.make(cc: parameter.cc, part: part, model: model)) {
+        Picker("", selection: OptionBinding.make(cc: parameter.cc, part: part)) {
             ForEach(parameter.options, id: \.value) { option in
                 Text(option.label).tag(option.value)
             }

@@ -6,8 +6,7 @@ import AppKit
 struct RotaryKnob: View {
     let cc: UInt8
     let title: String
-    @ObservedObject var part: PartState
-    @EnvironmentObject var model: AppModel
+    @ObservedObject var part: ParameterStore
 
     /// Diameter.
     var size: CGFloat = EditorLayout.largeKnob
@@ -30,7 +29,7 @@ struct RotaryKnob: View {
         var isNote = false
     }
 
-    private func spec(for parameter: JD08Parameter) -> Spec? {
+    private func spec(for parameter: ParameterDefinition) -> Spec? {
         if let lo = parameter.scaleMin, parameter.scaleMax != nil {
             // displayMax includes a special value above the scale (e.g. "Release" for LFO Delay)
             return Spec(lo: lo, hi: parameter.displayMax, shown: parameter.displayValue(forCC: part.value(for: cc)),
@@ -74,7 +73,7 @@ struct RotaryKnob: View {
     }
 
     var body: some View {
-        if let parameter = JD08ParameterMap.byCC[cc], let spec = spec(for: parameter) {
+        if let parameter = part.definition(for: cc), let spec = spec(for: parameter) {
             let lo = spec.lo, hi = spec.hi, shown = spec.shown, centered = spec.centered
             let fraction = Double(shown - lo) / Double(max(hi - lo, 1))
             let angle = -sweep + fraction * 2 * sweep
@@ -143,13 +142,13 @@ struct RotaryKnob: View {
         }
     }
 
-    private func valueText(_ parameter: JD08Parameter, spec: Spec) -> String {
-        if spec.isNote { return JD08Parameter.noteName(for: spec.shown) }
+    private func valueText(_ parameter: ParameterDefinition, spec: Spec) -> String {
+        if spec.isNote { return ParameterDefinition.noteName(for: spec.shown) }
         if let label = parameter.topLabel, spec.shown > (parameter.scaleMax ?? spec.hi) { return label }
         return spec.centered && spec.shown > 0 ? "+\(spec.shown)" : "\(spec.shown)"
     }
 
-    private func apply(display: Int, parameter: JD08Parameter) {
+    private func apply(display: Int, parameter: ParameterDefinition) {
         let value: Int
         if parameter.isScaled {
             value = parameter.ccValue(forDisplay: display)
@@ -159,6 +158,6 @@ struct RotaryKnob: View {
             value = parameter.options[min(max(display, 0), parameter.options.count - 1)].value
         }
         if value == part.value(for: cc) { return }
-        model.setValue(value, for: cc, part: part)
+        part.commit(value, for: cc)
     }
 }
