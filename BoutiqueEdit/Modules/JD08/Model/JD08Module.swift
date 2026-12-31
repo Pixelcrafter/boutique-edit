@@ -43,6 +43,7 @@ final class JD08Module: ObservableObject, SynthModule {
     }
 
     var soundStores: [ParameterStore] { [partA, partB] }
+    var activeStore: ParameterStore { currentPart }
 
     func makeEditor() -> AnyView {
         AnyView(JD08EditorView(module: self))
@@ -71,47 +72,15 @@ final class JD08Module: ObservableObject, SynthModule {
             partName = "-"
         }
 
-        let label = JD08ParameterMap.byCC[cc]?.label ?? "unknown"
-        let paddedLabel = label.padding(toLength: 28, withPad: " ", startingAt: 0)
-        return "Ch \(channel)  Part \(partName)  CC \(cc)  \(paddedLabel) = \(value)"
+        return MonitorLine.controlChange(channel: channel, part: partName, cc: cc,
+                                         label: JD08ParameterMap.byCC[cc]?.label, value: value)
     }
 
-    // MARK: - Sounds of the library (for the active part)
+    // MARK: - Sounds of the library (loading, saving and stepping: see `SynthModule`)
 
-    /// Loads a sound into the part and sends all of its values to the device.
-    func loadSound(bankID: UUID, index: Int) {
-        let part = currentPart
-        guard let sound = library.sound(bankID: bankID, index: index),
-              let data = sound.data.decoded(SoundData.self) else { return }
-        part.apply(data)
-        part.loaded = LoadedSound(bankID: bankID, index: index, name: sound.name, data: sound.data)
-        sendAllValues(part: part, full: true)
-    }
-
-    /// Saves the current settings of the part with name and tags to a slot (an existing sound there keeps its id).
-    func saveSound(name: String, tags: [String], bankID: UUID, index: Int) {
-        let part = currentPart
-        let existing = library.sound(bankID: bankID, index: index)
-        guard let data = JSONValue(encoding: part.soundData()) else { return }
-        let sound = Sound(id: existing?.id ?? UUID(), name: name, tags: tags, data: data)
-        library.setSound(sound, bankID: bankID, index: index)
-        part.loaded = LoadedSound(bankID: bankID, index: index, name: name, data: data)
-    }
-
-    /// Loads the previous (-1) or next (+1) sound of the library; wraps around at the ends.
-    func stepSound(_ delta: Int) {
-        let part = currentPart
-        let slots = library.occupiedSlots()
-        guard !slots.isEmpty else { return }
-        var position: Int
-        if let loaded = part.loaded,
-           let current = slots.firstIndex(where: { $0.bankID == loaded.bankID && $0.index == loaded.index }) {
-            position = current + delta
-        } else {
-            position = delta > 0 ? 0 : slots.count - 1
-        }
-        position = (position % slots.count + slots.count) % slots.count
-        loadSound(bankID: slots[position].bankID, index: slots[position].index)
+    /// After loading a sound: all part-level values of the sound and the layer mask are sent as well.
+    func sendLoadedSound() {
+        sendAllValues(part: currentPart, full: true)
     }
 
     func sendAllValues() {
@@ -170,25 +139,9 @@ final class JD08Module: ObservableObject, SynthModule {
             messages.append((JD08CC.Part.layer, part.layerMask))
         }
         messages.append((JD08CC.Part.activeTone, 1 << original))
-        var delay = 0.0
-        for message in messages {
-            let at = delay
-            DispatchQueue.main.asyncAfter(deadline: .now() + at) { [weak self] in
-                self?.midi.sendCC(channel: channel, cc: message.cc, value: message.value)
-            }
-            // Leave some room after a tone selection so the device can switch.
-            delay += Self.pause(after: message.cc)
-        }
-        markSending(part, duration: delay)
-    }
-
-    /// Marks the part as "sending" for the given time (the display shows a progress bar meanwhile).
-    private func markSending(_ part: PartState, duration: Double) {
-        let activity = SendActivity(start: Date(), duration: max(duration, 0.1))
-        part.sending = activity
-        DispatchQueue.main.asyncAfter(deadline: .now() + activity.duration + 0.05) { [weak part] in
-            if part?.sending?.id == activity.id { part?.sending = nil }
-        }
+        // Leave some room after a tone selection so the device can switch.
+        let duration = midi.sendStaggered(channel: channel, messages: messages, pause: Self.pause(after:))
+        part.markSending(duration: duration)
     }
 
     /// Time to leave after a message before the next one, so that the device can keep up. Selecting a tone and
@@ -236,7 +189,7 @@ final class JD08Module: ObservableObject, SynthModule {
             }
             delay += 0.03
         }
-        markSending(part, duration: delay)
+        part.markSending(duration: delay)
     }
 
     /// Applies a status change from the device (CC 111/112) or a sound value for the active tone.

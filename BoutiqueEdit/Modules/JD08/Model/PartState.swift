@@ -73,11 +73,7 @@ final class PartState: ParameterStore {
         let excluded: Set<UInt8> = [JD08CC.Part.layer, JD08CC.Part.activeTone, JD08CC.Part.modWheel, JD08CC.Part.expression]
         return JD08ParameterMap.all
             .filter { PartState.isPartLevel($0.cc) && $0.canReceive && !$0.isDisabled && !$0.isMomentary && !excluded.contains($0.cc) }
-            // Parameters that depend on a switch (Portamento Time) go after it so the device does not ignore them.
-            .sorted { lhs, rhs in
-                let l = lhs.requiresCC != nil, r = rhs.requiresCC != nil
-                return l == r ? lhs.cc < rhs.cc : !l
-            }
+            .sortedForSending()
             .map { $0.cc }
     }()
 
@@ -110,13 +106,17 @@ final class PartState: ParameterStore {
         activeTone = max(0, min(3, data.activeTone))
     }
 
-    /// true if the settings differ from the loaded library sound.
-    override var isModified: Bool {
-        guard let loaded = loaded else { return false }
-        return loaded.data != JSONValue(encoding: soundData())
+    override func soundJSON() -> JSONValue? {
+        JSONValue(encoding: soundData())
     }
 
-    /// Bipolar parameters and note values start at 64 (center or C4), all others at 0.
+    override func applySoundJSON(_ json: JSONValue) -> Bool {
+        guard let data = json.decoded(SoundData.self) else { return false }
+        apply(data)
+        return true
+    }
+
+    /// Initial values: see `ParameterDefinition.initialValue`.
     override func value(for cc: UInt8) -> Int {
         value(for: cc, tone: activeTone)
     }
@@ -125,11 +125,7 @@ final class PartState: ParameterStore {
     func value(for cc: UInt8, tone: Int) -> Int {
         let stored = Self.isPartLevel(cc) ? partValues[cc] : toneValues[tone][cc]
         if let stored = stored { return stored }
-        guard let parameter = JD08ParameterMap.byCC[cc] else { return 0 }
-        if let defaultValue = parameter.defaultValue { return defaultValue }
-        // Option lists without a value 0 (e.g. Waveform: 1, 2, 4 ...) start at the first entry instead of 0.
-        if let first = parameter.options.first, !parameter.options.contains(where: { $0.value == 0 }) { return first.value }
-        return (parameter.isBipolar || parameter.isNote) ? 64 : 0
+        return JD08ParameterMap.byCC[cc]?.initialValue ?? 0
     }
 }
 

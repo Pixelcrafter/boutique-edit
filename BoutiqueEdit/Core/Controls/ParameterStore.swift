@@ -16,8 +16,27 @@ class ParameterStore: ObservableObject {
     /// Set while values are being sent to the device (nil: idle).
     @Published var sending: SendActivity?
 
+    /// The values of the current sound as stored in the library (nil: the store holds no sound data).
+    /// A module's store provides its own format here and in `applySoundJSON`; the library only keeps it as opaque data.
+    func soundJSON() -> JSONValue? { nil }
+
+    /// Takes over the values of a library sound; false if the data does not fit this module.
+    func applySoundJSON(_ json: JSONValue) -> Bool { false }
+
     /// true if the settings differ from the loaded library sound.
-    var isModified: Bool { false }
+    var isModified: Bool {
+        guard let loaded = loaded else { return false }
+        return loaded.data != soundJSON()
+    }
+
+    /// Marks the store as "sending" for the given time (the sound display shows a progress bar meanwhile).
+    func markSending(duration: Double) {
+        let activity = SendActivity(start: Date(), duration: max(duration, 0.1))
+        sending = activity
+        DispatchQueue.main.asyncAfter(deadline: .now() + activity.duration + 0.05) { [weak self] in
+            if self?.sending?.id == activity.id { self?.sending = nil }
+        }
+    }
 
     /// Definition of a parameter (nil: unknown parameter, the control then shows nothing).
     func definition(for cc: UInt8) -> ParameterDefinition? { nil }

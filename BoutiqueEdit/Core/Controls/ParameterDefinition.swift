@@ -51,6 +51,14 @@ struct ParameterDefinition: Identifiable, Hashable {
     /// Only usable while this CC switch is on (e.g. Portamento Time only while Portamento is on).
     var requiresCC: UInt8? = nil
 
+    /// Value of the parameter in an initialized sound: the explicit default; for option lists without a value 0
+    /// (e.g. waveform numbers 1, 2, 4 ...) the first entry; otherwise the center (bipolar, note) or 0.
+    var initialValue: Int {
+        if let defaultValue = defaultValue { return defaultValue }
+        if let first = options.first, !options.contains(where: { $0.value == 0 }) { return first.value }
+        return (isBipolar || isNote) ? 64 : 0
+    }
+
     var isScaled: Bool { scaleMin != nil && scaleMax != nil }
 
     /// Largest display value (one above scaleMax when there is a special value).
@@ -91,5 +99,16 @@ extension ParameterDefinition {
         var octave = 4 + (semitones - index) / 12
         if octave < -9 { octave = -9 }
         return "\(noteNames[index])\(octave)"
+    }
+}
+
+extension Sequence where Element == ParameterDefinition {
+    /// Order for sending to the device: parameters that depend on a switch (e.g. Portamento Time) go after it,
+    /// so that the device does not ignore them. Otherwise by CC number.
+    func sortedForSending() -> [ParameterDefinition] {
+        sorted { lhs, rhs in
+            let l = lhs.requiresCC != nil, r = rhs.requiresCC != nil
+            return l == r ? lhs.cc < rhs.cc : !l
+        }
     }
 }

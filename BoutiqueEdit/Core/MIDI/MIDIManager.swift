@@ -45,8 +45,13 @@ final class MIDIManager: ObservableObject {
     }
 
     /// Sets the device to look for and checks the endpoints again.
+    /// A changed name (another module) drops the previous selection so that the new device is picked.
     func configure(portName: String) {
-        devicePortName = portName
+        if portName != devicePortName {
+            devicePortName = portName
+            selectedSourceID = nil
+            selectedDestinationID = nil
+        }
         refreshEndpoints()
     }
 
@@ -118,6 +123,21 @@ final class MIDIManager: ObservableObject {
         let status = UInt8(0xB0 | ((channel - 1) & 0x0F))
         let data = UInt8(max(0, min(127, value)))
         send([status, cc & 0x7F, data], to: destination)
+    }
+
+    /// Sends control changes one after the other (the device needs time to keep up). `pause` gives the time to leave
+    /// after a message with the given CC. Returns the total duration.
+    @discardableResult
+    func sendStaggered(channel: Int, messages: [(cc: UInt8, value: Int)],
+                       pause: (UInt8) -> Double = { _ in 0.01 }) -> Double {
+        var delay = 0.0
+        for message in messages {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.sendCC(channel: channel, cc: message.cc, value: message.value)
+            }
+            delay += pause(message.cc)
+        }
+        return delay
     }
 
     /// Pitch bend: channel 1...16, value 0...16383 (center 8192).

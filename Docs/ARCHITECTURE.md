@@ -26,11 +26,24 @@ and routes incoming MIDI to it.
 | `makeEditor()` | The whole editor: header area (with the shared `SoundDisplay`) and pages |
 | `partTitle`, `makePartSettings()` | Optional part selection in the sound display (nil: device without parts) |
 | `library` | The `SoundLibrary` of the module (own banks; tags come from the shared `TagCatalog`) |
-| `soundStores` | `ParameterStore`s that can hold a loaded library sound (one per part) |
+| `soundStores`, `activeStore` | `ParameterStore`s that can hold a loaded library sound (one per part); the store of the active part |
 | `handleControlChange`, `handlePitchBend` | Incoming MIDI of the device; returns the line for the MIDI monitor |
-| `loadSound`, `saveSound`, `stepSound`, `sendAllValues` | Sound handling for the active part (sound display and library dialog) |
+| `sendLoadedSound()`, `sendAllValues()` | What is sent to the device after loading a sound, and "send all" |
+| `loadSound`, `saveSound`, `stepSound` | Sound handling for the active part (sound display and library dialog). Default implementations in `Core/Modules/SynthModule.swift`, working on `activeStore` |
 
-The JD-08 is the only implementation so far: `JD08Module` (state of both parts, staggered sending) with
+What a module's store (`ParameterStore` subclass) provides for this: `soundJSON()` / `applySoundJSON(_:)` (its own
+sound format as opaque `JSONValue`; `isModified` follows from them) and the values of the controls.
+
+## Shared code and module code
+
+| In `Core` (all modules) | In `Modules/<Device>` (per module) |
+| --- | --- |
+| Controls (knobs, radios, switches, `EnvelopeView` with `EnvelopeSpec`), icons, layout constants | Parameter table and CC numbers, which controls are placed where (editor views, `EnvelopeSpec`s) |
+| `ParameterDefinition` (incl. initial values), `ParameterStore` (sending state, modified state) | The module's store: how values are kept (e.g. per tone) and the sound format |
+| Sound library, tags, sound display, library dialog; loading, saving, stepping | What is sent after loading a sound and in what order and timing (`pause`) |
+| `MIDIManager` incl. staggered sending (`sendStaggered`), MIDI monitor and its line format | Handling of incoming MIDI (what changes in the state) |
+
+Implementations: `JD08Module` and `JX08Module` (the latter has a single part, shows the MIDI channel instead of a part and has no tones). For the JD-08: `JD08Module` (state of both parts, staggered sending) with
 `PartState` as its `ParameterStore`. The controls and the sound display come from `Core`; the rest of the header
 area (tone selection, switches, portamento, page buttons) belongs to the module (`TonePanel`).
 
@@ -58,4 +71,5 @@ JD-08 shaped without being named so:
 1. ~~Decouple the controls from the JD-08 table.~~
 2. ~~`SynthModule` protocol with the JD-08 as the only implementation.~~
 3. ~~Library per module (own folder, sounds as opaque JSON, shared tag catalog).~~
-4. Second module: JX-08.
+4. ~~Second module: JX-08~~ (first version in `Modules/JX08/`; value assignments in `Docs/JX08_CC_Mapping.md` still to be checked on the device).
+5. Per-module color of the sound display; tag management; SysEx module (Matrix 1000).

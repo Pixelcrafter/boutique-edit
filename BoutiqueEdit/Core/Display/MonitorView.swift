@@ -1,6 +1,16 @@
 import SwiftUI
 import AppKit
 
+/// Text of a line in the MIDI monitor, the same layout for all modules.
+enum MonitorLine {
+    /// `part`: name of the part the message belongs to (nil: the device has no parts).
+    static func controlChange(channel: Int, part: String? = nil, cc: UInt8, label: String?, value: Int) -> String {
+        let paddedLabel = (label ?? "unknown").padding(toLength: 28, withPad: " ", startingAt: 0)
+        let partText = part.map { "Part \($0)  " } ?? ""
+        return "Ch \(channel)  \(partText)CC \(cc)  \(paddedLabel) = \(value)"
+    }
+}
+
 /// Shows incoming control changes (content of the separate MIDI monitor window). Also helps to work out unclear parameter encodings on the device.
 struct MonitorView: View {
     @EnvironmentObject var model: AppModel
