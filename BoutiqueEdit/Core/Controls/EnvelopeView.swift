@@ -7,6 +7,9 @@ struct EnvelopeSpec {
     struct Node {
         let time: UInt8?
         let level: UInt8?
+        /// Fixed height as a fraction of the value range (0 = base line, 1 = top), for nodes without a level CC
+        /// that do not lie on the base line (e.g. the peak of an attack).
+        var fixedFraction: Double? = nil
     }
 
     struct Knob: Identifiable {
@@ -23,6 +26,8 @@ struct EnvelopeSpec {
     let baseLevelCC: UInt8
     /// Knobs below the graph, in the order of the curve.
     let knobs: [Knob]
+    /// Maximum of a time value; all times together fill the width of the graph (100 for the JD-08).
+    var timeMax: CGFloat = 100
 
     /// Number of time values; they share the width of the graph (0...100 each).
     var timeCount: Int { nodes.filter { $0.time != nil }.count }
@@ -42,6 +47,10 @@ struct EnvelopeView: View {
     /// Time Key Follow: a knob at the end of the knob row.
     let timeKeyFollowCC: UInt8
     @ObservedObject var part: ParameterStore
+    /// Title of the last knob (Time Key Follow on the JD-08, Key Follow on the JX-08).
+    var timeKeyFollowTitle: String = "TKF"
+    /// Width of the graph and the knob row.
+    var graphWidth: CGFloat = EditorLayout.graphWidth
 
     private let marginLeft: CGFloat = 16
     private let marginRight: CGFloat = 30
@@ -64,7 +73,7 @@ struct EnvelopeView: View {
 
     /// Pixels per time unit: all times (0...100 each) always fit into the width together.
     private func pixelsPerUnit(_ width: CGFloat) -> CGFloat {
-        let totalUnits = CGFloat(max(spec.timeCount, 1)) * 100
+        let totalUnits = CGFloat(max(spec.timeCount, 1)) * spec.timeMax
         return max((width - marginLeft - marginRight - holdLength) / totalUnits, 0.2)
     }
 
@@ -94,7 +103,14 @@ struct EnvelopeView: View {
         var x = marginLeft
         for (index, node) in spec.nodes.enumerated() {
             if let time = node.time { x += CGFloat(display(time)) * k }
-            let y = node.level.map { yPosition(display($0), cc: $0) } ?? yPosition(0, cc: spec.baseLevelCC)
+            let y: CGFloat
+            if let level = node.level {
+                y = yPosition(display(level), cc: level)
+            } else if let fraction = node.fixedFraction {
+                y = verticalPadding + (EditorLayout.graphHeight - 2 * verticalPadding) * (1 - CGFloat(fraction))
+            } else {
+                y = yPosition(0, cc: spec.baseLevelCC)
+            }
             points.append(CGPoint(x: x, y: y))
             if index == spec.holdAfter {
                 holdEnd = CGPoint(x: x + holdLength, y: y)
@@ -128,7 +144,7 @@ struct EnvelopeView: View {
                 }
                 .coordinateSpace(name: "envelopeGraph")
             }
-            .frame(width: EditorLayout.graphWidth, height: EditorLayout.graphHeight)
+            .frame(width: graphWidth, height: EditorLayout.graphHeight)
 
             // Knobs (same order as in the curve), on a fixed grid below the graph
             HStack(alignment: .top, spacing: 0) {
@@ -136,11 +152,11 @@ struct EnvelopeView: View {
                     RotaryKnob(cc: knob.cc, title: knob.title, part: part, size: EditorLayout.smallKnob)
                         .frame(width: EditorLayout.knobCell)
                 }
-                RotaryKnob(cc: timeKeyFollowCC, title: "TKF", part: part, size: EditorLayout.smallKnob)
+                RotaryKnob(cc: timeKeyFollowCC, title: timeKeyFollowTitle, part: part, size: EditorLayout.smallKnob)
                     .frame(width: EditorLayout.knobCell)
                     .padding(.leading, EditorLayout.tkfGap)
             }
-            .frame(width: EditorLayout.graphWidth, alignment: .leading)
+            .frame(width: graphWidth, alignment: .leading)
         }
     }
 
