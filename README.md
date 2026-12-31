@@ -42,6 +42,7 @@ BoutiqueEdit/
     Library/                     Sound library (banks of 8 x 8 slots, tag catalog, JSON storage), library dialog, tag views
     Controls/                    Knob, menus, switches, envelope view, boxes, layout constants
     Display/                     Sound display, MIDI monitor, connection panel
+  Modules/JX08/                  Everything specific to the Roland JX-08 (first version, parameter assignment to be checked)
   Modules/JD08/                  Everything specific to the Roland JD-08
     Model/                       JD08Module and PartState (state per part, copy/send), CC table, CC constants, navigation pages
     Views/                       Editor pages: wavegenerator, filter, amplifier, LFOs, effects, controller, tone panel
@@ -49,6 +50,8 @@ Docs/
   ARCHITECTURE.md                Module structure, open seams, plan for further devices
   JD08_CC_Mapping.md             Human-readable CC table
   jd08_cc_map.json               Machine-readable CC table
+  Icons/                         Source SVGs of the waveform and envelope icons (path data lives in WaveformIcon.swift)
+  JX08_CC_Mapping.md             CC table of the JX-08 (first version, values to be verified)
 ```
 
 ### Views

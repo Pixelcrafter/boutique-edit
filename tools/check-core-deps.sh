@@ -2,7 +2,7 @@
 # Lists where the shared Core code still depends on the JD-08 module (or on the JD-08 specific AppModel).
 # Goal while preparing further modules: bring every count to 0.
 cd "$(dirname "$0")/../BoutiqueEdit" || exit 1
-pattern='JD08|PartState|PartID|partA|partB'
+pattern='JD08|JX08|PartState|PartID|partA|partB'
 total=0
 for f in $(find Core -name '*.swift' | sort); do
     n=$(grep -cE "$pattern" "$f")

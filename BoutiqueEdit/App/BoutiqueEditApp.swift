@@ -6,7 +6,7 @@ struct BoutiqueEditApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel { midi, tags in
         // The built-in device modules
-        [JD08Module(midi: midi, tags: tags)]
+        [JD08Module(midi: midi, tags: tags), JX08Module(midi: midi, tags: tags)]
     }
 
     var body: some Scene {
